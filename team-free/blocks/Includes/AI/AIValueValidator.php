@@ -89,6 +89,7 @@ class AIValueValidator {
 		'showMemberDetails'           => array( 'bool' ),
 
 		'ajaxPagination'              => array( 'bool' ),
+		'contentPosition'             => array( 'enum', array( 'top', 'center', 'bottom' ) ),
 
 		'slidingEffect'               => array( 'enum', '@slide_effects' ),
 		'slideToScroll.device.*'      => array( 'int', array( 1, 6 ) ),
@@ -126,28 +127,28 @@ class AIValueValidator {
 	 * @var array<string, array{0: string, 1?: mixed}>
 	 */
 	const SUFFIX_RULES = array(
-		'/(Letter|Word)Spacing\.value$/'                               => array( 'number', array( -10, 50 ) ),
-		'/(Letter|Word)Spacing\.unit$/'                                => array( 'enum', array( 'px', 'em' ) ),
-		'/LineHeight\.device\.(Desktop|Tablet|Mobile)$/'               => array( 'number', array( 0, 200 ) ),
-		'/LineHeight\.unit\.(Desktop|Tablet|Mobile)$/'                 => array( 'enum', array( '', 'px', 'em' ) ),
-		'/^[a-z][a-zA-Z]*Color(Hover)?$/'                               => array( 'color' ),
+		'/(Letter|Word)Spacing\.value$/'                 => array( 'number', array( -10, 50 ) ),
+		'/(Letter|Word)Spacing\.unit$/'                  => array( 'enum', array( 'px', 'em' ) ),
+		'/LineHeight\.device\.(Desktop|Tablet|Mobile)$/' => array( 'number', array( 0, 200 ) ),
+		'/LineHeight\.unit\.(Desktop|Tablet|Mobile)$/'   => array( 'enum', array( '', 'px', 'em' ) ),
+		'/^[a-z][a-zA-Z]*Color(Hover)?$/'                => array( 'color' ),
 		'/\.device\.(Desktop|Tablet|Mobile)\.(top|right|bottom|left)$/' => array( 'int', array( -500, 500 ) ),
-		'/\.device\.(Desktop|Tablet|Mobile)$/'                          => array( 'number', array( 0, 3000 ) ),
-		'/\.unit\.(Desktop|Tablet|Mobile)$/'                            => array( 'enum', self::SIZE_UNITS ),
-		'/\.value\.(top|right|bottom|left)$/'                           => array( 'int', array( -500, 500 ) ),
-		'/BoxShadow(Hover)?\.unit$/'                                     => array( 'enum', array( 'Outset', 'Inset' ) ),
-		'/^[a-zA-Z]+\.value$/'                                          => array( 'number', array( 0, 3000 ) ),
-		'/^[a-zA-Z]+\.unit$/'                                           => array( 'enum', self::SIZE_UNITS ),
-		'/\.allChange$/'                                                => array( 'bool' ),
-		'/\.(color|hover)\.style$/'                                     => array( 'enum', array( 'bgColor', 'gradient', 'transparent' ) ),
-		'/\.solidColor$/'                                               => array( 'color' ),
-		'/\.gradient$/'                                                 => array( 'gradient' ),
-		'/\.transparent$/'                                              => array( 'reject' ),
-		'/Border(Hover)?\.style$/'                                      => array( 'enum', array( 'none', 'solid', 'dashed', 'dotted', 'double' ) ),
-		'/Border(Hover)?\.(color|hoverColor|activeColor)$/'             => array( 'color' ),
-		'/BoxShadow(Hover)?\.isActive$/'                                => array( 'bool' ),
-		'/BoxShadow(Hover)?\.selectDefault$/'                           => array( 'shadow_preset' ),
-		'/BoxShadow(Hover)?\.color$/'                                   => array( 'color' ),
+		'/\.device\.(Desktop|Tablet|Mobile)$/'           => array( 'number', array( 0, 3000 ) ),
+		'/\.unit\.(Desktop|Tablet|Mobile)$/'             => array( 'enum', self::SIZE_UNITS ),
+		'/\.value\.(top|right|bottom|left)$/'            => array( 'int', array( -500, 500 ) ),
+		'/BoxShadow(Hover)?\.unit$/'                     => array( 'enum', array( 'Outset', 'Inset' ) ),
+		'/^[a-zA-Z]+\.value$/'                           => array( 'number', array( 0, 3000 ) ),
+		'/^[a-zA-Z]+\.unit$/'                            => array( 'enum', self::SIZE_UNITS ),
+		'/\.allChange$/'                                 => array( 'bool' ),
+		'/\.(color|hover)\.style$/'                      => array( 'enum', array( 'bgColor', 'gradient', 'transparent' ) ),
+		'/\.solidColor$/'                                => array( 'color' ),
+		'/\.gradient$/'                                  => array( 'gradient' ),
+		'/\.transparent$/'                               => array( 'reject' ),
+		'/Border(Hover)?\.style$/'                       => array( 'enum', array( 'none', 'solid', 'dashed', 'dotted', 'double' ) ),
+		'/Border(Hover)?\.(color|hoverColor|activeColor)$/' => array( 'color' ),
+		'/BoxShadow(Hover)?\.isActive$/'                 => array( 'bool' ),
+		'/BoxShadow(Hover)?\.selectDefault$/'            => array( 'shadow_preset' ),
+		'/BoxShadow(Hover)?\.color$/'                    => array( 'color' ),
 	);
 
 	/**
@@ -372,14 +373,12 @@ class AIValueValidator {
 	 * Resolve a `@name` enum to its free value list.
 	 *
 	 * @param string $name    Dynamic enum name.
-	 * @param array  $context Block slug (unused: both free blocks share the lists).
+	 * @param array  $context Block slug (the List has its own designs).
 	 * @return string[]
 	 */
 	private static function dynamic_enum( string $name, array $context ): array {
-		unset( $context );
-
 		$lists = array(
-			'@designs'             => AICatalogBuilder::card_designs(),
+			'@designs'             => AICatalogBuilder::card_designs( $context['slug'] ?? 'grid' ),
 			'@image_hover_effects' => Pro_Gate::FREE_IMAGE_HOVER_EFFECTS,
 			'@mask_shapes'         => Pro_Gate::FREE_MASK_SHAPES,
 			'@bio_sources'         => Pro_Gate::FREE_BIO_SOURCES,

@@ -631,9 +631,13 @@ class ManageAPI {
 	 */
 	public static function layout_block_titles() {
 		return array(
-			'sptp/carousel'    => __( 'Carousel', 'team-free' ),
-			'sptp/carousel-3d' => __( '3D Carousel', 'team-free' ),
-			'sptp/grid'        => __( 'Grid', 'team-free' ),
+			'sptp/carousel'          => __( 'Carousel', 'team-free' ),
+			'sptp/carousel-3d'       => __( '3D Carousel', 'team-free' ),
+			'sptp/grid'              => __( 'Grid', 'team-free' ),
+			'sptp/alternating-grid'  => __( 'Alternating Grid', 'team-free' ),
+			'sptp/team-list'         => __( 'List', 'team-free' ),
+			'sptp/thumbnails-slider' => __( 'Thumbnails Slider', 'team-free' ),
+			'sptp/spotlight'         => __( 'Spotlight', 'team-free' ),
 		);
 	}
 

@@ -30,6 +30,13 @@ class Elementor_Builder {
 	const WRAPPER_CLASS = 'sptp-elementor-team-wrapper';
 
 	/**
+	 * Class of the widget's "Edit Template" link.
+	 *
+	 * @var string
+	 */
+	const EDIT_BUTTON_CLASS = 'sptp-edit-template-btn';
+
+	/**
 	 * Wire up the integration.
 	 *
 	 * @return void
@@ -41,6 +48,27 @@ class Elementor_Builder {
 		add_action( 'elementor/preview/enqueue_scripts', array( __CLASS__, 'enqueue_preview_scripts' ) );
 
 		add_action( 'elementor/editor/before_enqueue_scripts', array( __CLASS__, 'enqueue_admin_icon' ) );
+		add_action( 'elementor/editor/after_enqueue_scripts', array( __CLASS__, 'enqueue_editor_script' ) );
+	}
+
+	/**
+	 * Point the widget's "Edit Template" link at the selected template.
+	 *
+	 * Elementor builds a RAW_HTML control's markup once, so its href cannot
+	 * follow the Saved Template select. Right before the link is used (mouse
+	 * down, keyboard focus or click) this reads the select in the same panel
+	 * and rewrites the href to that template's post.php edit screen; with no
+	 * id found it keeps the Saved Templates list as the fallback.
+	 *
+	 * @return void
+	 */
+	public static function enqueue_editor_script() {
+		$script = sprintf(
+			'jQuery(function($){$(document).on("mousedown focusin click",".%s",function(){var id=parseInt($(this).closest("#elementor-panel").find("[data-setting=\'template_id\']").val(),10);if(id>0){this.href=$(this).data("edit-base")+id;}});});',
+			esc_js( self::EDIT_BUTTON_CLASS )
+		);
+
+		wp_add_inline_script( 'elementor-editor', $script );
 	}
 
 	/**

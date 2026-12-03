@@ -65,7 +65,7 @@ return array(
 	// Close Button Style popover.
 	'closeIconColor'                 => Att_Utils::string( '' ),
 	'closeIconColorHover'            => Att_Utils::string( '' ),
-	'closeIconBg'                    => Att_Utils::background( 'transparent', '', 'linear-gradient(135deg,rgba(179,50,95,0.44) 0%,rgba(227,86,43,0.45) 100%)', '' ),
+	'closeIconBg'                    => Att_Utils::background( 'transparent', '', 'linear-gradient(135deg,rgb(214,234,255) 0%,rgb(204,236,222) 100%)', '' ),
 	'closeIconBorder'                => Att_Utils::border( 'none' ),
 	'closeIconBorderWidth'           => Att_Utils::spacing( '', '', '', '', 'px', true ),
 	'closeIconBorderHover'           => Att_Utils::border( 'none' ),
@@ -78,7 +78,7 @@ return array(
 	// circle / brand-green hover holds until customized.
 	'navigationIconColor'            => Att_Utils::string( '' ),
 	'navigationIconColorHover'       => Att_Utils::string( '' ),
-	'navigationIconBg'               => Att_Utils::background( 'transparent', '', 'linear-gradient(135deg,rgba(179,50,95,0.44) 0%,rgba(227,86,43,0.45) 100%)', '' ),
+	'navigationIconBg'               => Att_Utils::background( 'transparent', '', 'linear-gradient(135deg,rgb(214,234,255) 0%,rgb(204,236,222) 100%)', '' ),
 	'navigationIconBorder'           => Att_Utils::border( 'none' ),
 	'navigationIconBorderWidth'      => Att_Utils::spacing( '', '', '', '', 'px', true ),
 	'navigationIconBorderHover'      => Att_Utils::border( 'none' ),

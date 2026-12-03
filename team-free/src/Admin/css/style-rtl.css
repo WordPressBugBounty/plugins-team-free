@@ -715,3 +715,26 @@
   left: 144px;
   right: auto;
 }
+
+/**
+ * Field: upload — the button, the URL input and Remove share one height.
+ */
+.spf-field.spf-field-upload .spf--wrap {
+	align-items: center;
+}
+
+.spf-field.spf-field-upload .spf--wrap input[type="text"],
+.spf-field.spf-field-upload .spf--wrap .button {
+	box-sizing: border-box;
+	height: 40px;
+	min-height: 40px;
+	padding-top: 0;
+	padding-bottom: 0;
+	line-height: 38px;
+}
+
+.spf-field.spf-field-upload .spf--wrap .button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}

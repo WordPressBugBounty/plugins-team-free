@@ -37,6 +37,12 @@ class Block_Dynamic_Style {
 	 */
 	public $our_blocks = array(
 		'sptp/grid',
+		'sptp/team-list',
+		// Pro layouts rendered through a free stand-in (Pro_Gate::BLOCK_FALLBACK)
+		// — they get the stand-in's CSS.
+		'sptp/alternating-grid',
+		'sptp/spotlight',
+		'sptp/thumbnails-slider',
 		'sptp/carousel-3d',
 		'sptp/carousel',
 		'sptp/ajax-pagination',

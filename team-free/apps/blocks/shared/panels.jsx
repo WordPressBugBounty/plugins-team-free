@@ -24,6 +24,7 @@ import {
 	resolveImageHoverEffect,
 	resolveMakeClickable,
 	resolveMaskShape,
+	resolveCardDesign,
 } from './proGate';
 import { Notice, ExternalLink } from '@wordpress/components';
 import { useState } from '@wordpress/element';
@@ -59,7 +60,11 @@ import {
 	PRO_NOTICE_MEMBER_DETAILS,
 } from './proNotices';
 import { CARD_DESIGN_ITEMS, HOVER_CONTENT_EXCLUDED, applyCardDesign } from './cardDesign';
+import { INNER_PADDING_DESIGNS } from './cardDynamicCss';
+import { STYLE_PRESETS as LIST_PRESETS } from '../team-list/styles';
 import useQueryOptions from '../../hooks/useQueryOptions';
+import QueryTaxonomies from '../../components/queryTaxonomies/queryTaxonomies';
+import { effectiveTaxonomyRows, taxonomyRowsParam } from '../../utils/queryTaxonomies';
 import useDetailsTemplates from '../../hooks/useDetailsTemplates';
 import {
 	SkillBarOne,
@@ -125,6 +130,7 @@ export function CardDesignControls({ attributes, setAttributes }) {
 				grid={3}
 				perPage={6}
 				displayActive
+				showActiveName
 			/>
 
 			{/* Content Box — card-3's overlapping white box: its width, how far it
@@ -240,7 +246,7 @@ export function CardDesignControls({ attributes, setAttributes }) {
 /* -------------------------------------------------------------------------- */
 /* Query Builder                                                              */
 /* -------------------------------------------------------------------------- */
-// Filter Members modes — only Latest is free; the rest carry the `(Pro)` tag.
+// Filter Members modes — Latest and Taxonomies are free; Specific carries the `(Pro)` tag.
 const FILTER_BY_ITEMS = [
 	{ label: __('Latest', 'team-free'), value: 'latest' },
 	{ label: __('Taxonomies', 'team-free'), value: 'groups' },
@@ -252,12 +258,26 @@ const FILTER_BY_ITEMS = [
 );
 
 export function QueryBuilder({ attributes, setAttributes }) {
-	const { filterBy, excludesItems, limit, orderBy, order, enableRandomOrder } = attributes;
+	const {
+		filterBy,
+		selectedGroups,
+		taxonomies,
+		taxRelation,
+		excludesItems,
+		limit,
+		orderBy,
+		order,
+		enableRandomOrder,
+	} = attributes;
+	const isGroups = filterBy === 'groups';
 
-	// Taxonomies/Specific are Pro: Free always queries Latest, so it ships no
-	// Select Taxonomies / Select Members pickers. A value Pro stored in
-	// `selectedGroups`/`includesItems` is left untouched for re-activation.
-	const { memberOptions } = useQueryOptions();
+	// Specific is Pro: Free ships no Select Members picker, and a value Pro stored
+	// in `includesItems` is left untouched for re-activation. In Taxonomies mode
+	// the Exclude Members list is scoped to the selected taxonomies.
+	const { memberOptions } = useQueryOptions(
+		isGroups ? taxonomyRowsParam(effectiveTaxonomyRows({ taxonomies, selectedGroups })) : '',
+		taxRelation || 'AND'
+	);
 
 	return (
 		<>
@@ -268,6 +288,8 @@ export function QueryBuilder({ attributes, setAttributes }) {
 				setAttributes={setAttributes}
 				items={FILTER_BY_ITEMS}
 			/>
+
+			{isGroups && <QueryTaxonomies attributes={attributes} setAttributes={setAttributes} />}
 
 			<MultipleSelect
 				label={__('Exclude Members', 'team-free')}
@@ -356,6 +378,41 @@ const CARD_HOVER_EFFECTS = [
 		: { ...item, label: `${item.label} (${__('Pro', 'team-free')})`, disabled: true }
 );
 
+// Align Items icons (Figma, List designs): the 24px glyphs are drawn as
+// left/middle/right bars and rotated 90° to read as top/middle/bottom.
+const PositionIcon = ({ children }) => (
+	<svg
+		width="24"
+		height="24"
+		viewBox="0 0 24 24"
+		fill="currentColor"
+		xmlns="http://www.w3.org/2000/svg"
+		style={{ transform: 'rotate(90deg)' }}
+		aria-hidden="true"
+	>
+		{children}
+	</svg>
+);
+const PositionTopIcon = () => (
+	<PositionIcon>
+		<path d="M5.25 22L5.25 2H6.75L6.75 22H5.25Z" />
+		<path d="M8.75 11V8L18.75 8V11H8.75Z" />
+		<path d="M8.75 16V13H15.75V16H8.75Z" />
+	</PositionIcon>
+);
+const PositionMiddleIcon = () => (
+	<PositionIcon>
+		<path d="M11 16.1113H4.5V13.1113H11V11.1113H6.5V8.11133H11V2H12.5V8.11133H17.5V11.1113H12.5V13.1113H19.5V16.1113H12.5V22H11V16.1113Z" />
+	</PositionIcon>
+);
+const PositionBottomIcon = () => (
+	<PositionIcon>
+		<path d="M18.75 22V2H17.25V22H18.75Z" />
+		<path d="M15.25 11V8H5.25V11H15.25Z" />
+		<path d="M15.25 16V13H8.25V16H15.25Z" />
+	</PositionIcon>
+);
+
 /* Settings tab — the Member Information toggle list (reordering is Pro) + card behavior. */
 function CardElementsSettings({ attributes, setAttributes }) {
 	const {
@@ -363,8 +420,10 @@ function CardElementsSettings({ attributes, setAttributes }) {
 		cardElements = [],
 		readMoreButton,
 		contentAlignment,
+		contentPosition,
 		hoverEffect,
 	} = attributes;
+	const isList = ['list-1', 'list-2', 'list-3'].includes(cardDesign);
 
 	// Elements added after release are missing from Member Information lists
 	// saved before they existed — append them (hidden) so old blocks still get
@@ -378,8 +437,12 @@ function CardElementsSettings({ attributes, setAttributes }) {
 	// locked (both renderers force it into the element list too, so a block saved
 	// with it off still renders the photo). The position of the image is fixed
 	// on these designs anyway (it renders image-first).
+	// The list-1/2 photo is their layout, so the same applies there.
 	const requiredValues =
-		typeof cardDesign === 'string' && cardDesign.indexOf('overlay-') === 0 ? ['image'] : [];
+		(typeof cardDesign === 'string' && cardDesign.indexOf('overlay-') === 0) ||
+		['list-1', 'list-2'].includes(cardDesign)
+			? ['image']
+			: [];
 	const elementsList = [
 		...cardElements,
 		...LATER_ELEMENTS.filter((el) => !cardElements.some((c) => c && c.value === el.value)),
@@ -474,6 +537,33 @@ function CardElementsSettings({ attributes, setAttributes }) {
 				]}
 			/>
 
+			{/* List designs: Align Items — the photo/text row's cross axis (contentPosition). */}
+			{isList && (
+				<SPToggleGroupControl
+					label={__('Align Items', 'team-free')}
+					attributes={contentPosition || ''}
+					attributesKey="contentPosition"
+					setAttributes={setAttributes}
+					items={[
+						{
+							label: <PositionTopIcon />,
+							value: 'top',
+							tooltip: __('Top', 'team-free'),
+						},
+						{
+							label: <PositionMiddleIcon />,
+							value: 'center',
+							tooltip: __('Middle', 'team-free'),
+						},
+						{
+							label: <PositionBottomIcon />,
+							value: 'bottom',
+							tooltip: __('Bottom', 'team-free'),
+						},
+					]}
+				/>
+			)}
+
 			<ProNotice {...PRO_NOTICE_CARD_CONTENT} />
 		</>
 	);
@@ -492,7 +582,10 @@ function CardElementsStyle({ attributes, setAttributes }) {
 		cardBoxShadow,
 		cardBoxShadowHover,
 		cardPadding,
+		cardInnerPadding,
 	} = attributes;
+	// The design Free renders (a Pro design is card-1), as the dynamic CSS reads it.
+	const hasInnerPadding = INNER_PADDING_DESIGNS.includes(resolveCardDesign(cardDesign));
 
 	// Overlay cards have no box shadow — the "card" is a full-bleed photo, so
 	// there is no box to cast one. The Normal/Hover state toggle DOES apply, but
@@ -589,13 +682,28 @@ function CardElementsStyle({ attributes, setAttributes }) {
 			<Divider position="sp-w-100pct bottom" />
 
 			<Spacing
-				label={__('Padding', 'team-free')}
+				label={
+					hasInnerPadding
+						? __('Content Padding', 'team-free')
+						: __('Padding', 'team-free')
+				}
 				attributes={cardPadding || {}}
 				attributesKey="cardPadding"
 				setAttributes={setAttributes}
 				units={['px', 'em', 'rem']}
 				indicator=""
 			/>
+
+			{hasInnerPadding && (
+				<Spacing
+					label={__('Inner Padding', 'team-free')}
+					attributes={cardInnerPadding || {}}
+					attributesKey="cardInnerPadding"
+					setAttributes={setAttributes}
+					units={['px', 'em', 'rem']}
+					indicator=""
+				/>
+			)}
 		</>
 	);
 }
@@ -623,6 +731,7 @@ function MemberImageSettings({ attributes, setAttributes }) {
 		imageSize,
 		imageMasking,
 		imageMaskShape,
+		imageLazyLoad,
 		imageRetina,
 	} = attributes;
 
@@ -633,6 +742,11 @@ function MemberImageSettings({ attributes, setAttributes }) {
 	// older saved value stays inert.
 	// Like WP Carousel Pro, Width/Height only show for the Custom ratio.
 	const isOverlay = typeof cardDesign === 'string' && cardDesign.indexOf('overlay-') === 0;
+	// A list design's photo is a fixed px size; WidthHeight's 100% reset would blow it up to the row width.
+	const listSize = LIST_PRESETS[cardDesign]?.imageSize;
+	const sizeResetProps = listSize
+		? { defaultValues: listSize.device.Desktop, defaultUnits: listSize.unit.Desktop }
+		: {};
 
 	return (
 		<>
@@ -672,12 +786,19 @@ function MemberImageSettings({ attributes, setAttributes }) {
 					attributes={imageSize || {}}
 					attributesKey="imageSize"
 					setAttributes={setAttributes}
+					{...sizeResetProps}
 					units={['px', '%', 'em', 'rem']}
 					min={0}
 					max={2000}
 					step={1}
 				/>
 			)}
+
+			<Toggle
+				label={__('Lazy Loading', 'team-free')}
+				attributes={!!imageLazyLoad}
+				onChange={(current) => setAttributes({ imageLazyLoad: !current })}
+			/>
 
 			<Toggle
 				label={__('Load 2x for Retina Display', 'team-free')}
@@ -703,11 +824,10 @@ function MemberImageSettings({ attributes, setAttributes }) {
 				</div>
 			)}
 
-			{/* Image Flip, Lazy Loading and Special Tag are Pro: locked off, never
-			    written — a Pro-saved `true` (and the Special Tag style/position
-			    children) is left as is. Figma node 728:206029. */}
+			{/* Image Flip and Special Tag are Pro: locked off, never written — a
+			    Pro-saved `true` (and the Special Tag style/position children) is
+			    left as is. Figma node 728:206029. */}
 			<Toggle label={__('Image Flip', 'team-free')} attributes={false} isPro />
-			<Toggle label={__('Lazy Loading', 'team-free')} attributes={false} isPro />
 			<Toggle label={__('Special Tag', 'team-free')} attributes={false} isPro />
 
 			<ProNotice {...PRO_NOTICE_MEMBER_IMAGE} />
@@ -746,6 +866,9 @@ function MemberImageStyle({ attributes, setAttributes }) {
 	// the rule for overlay designs too, so an older saved value stays inert.
 	const isOverlay = typeof cardDesign === 'string' && cardDesign.indexOf('overlay-') === 0;
 	const isMasked = !isOverlay && !!attributes.imageMasking;
+	const hasImageMargin = Object.values(imageMargin?.device || {}).some((sides) =>
+		Object.values(sides || {}).some((v) => v !== '' && v !== null && v !== undefined)
+	);
 
 	return (
 		<>
@@ -777,16 +900,20 @@ function MemberImageStyle({ attributes, setAttributes }) {
 				/>
 			)}
 
-			{!isOverlay && (
-				<Spacing
-					label={__('Margin', 'team-free')}
-					attributes={imageMargin || {}}
-					attributesKey="imageMargin"
-					setAttributes={setAttributes}
-					units={['px', 'em', 'rem']}
-					indicator=""
-				/>
-			)}
+			{/* card-1/2 space the photo through Content / Inner Padding instead; the control
+			    stays while a 4.0.0 value is saved so it can still be edited or cleared. */}
+			{!isOverlay &&
+				(!INNER_PADDING_DESIGNS.includes(resolveCardDesign(cardDesign)) ||
+					hasImageMargin) && (
+					<Spacing
+						label={__('Margin', 'team-free')}
+						attributes={imageMargin || {}}
+						attributesKey="imageMargin"
+						setAttributes={setAttributes}
+						units={['px', 'em', 'rem']}
+						indicator=""
+					/>
+				)}
 		</>
 	);
 }

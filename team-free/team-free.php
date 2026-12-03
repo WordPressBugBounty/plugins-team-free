@@ -13,7 +13,7 @@
  * Plugin Name:       Smart Team
  * Plugin URI:        https://getwpteam.com/
  * Description:       Smart Team (formerly WP Team) is a WordPress plugin to display team members in Carousel, Grid, or List layouts. Customizable with multiple options.
- * Version:           4.0.0
+ * Version:           4.1.0
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            ShapedPlugin LLC
@@ -38,7 +38,7 @@ define( 'SPT_PLUGIN_NAME', 'SmartTeam' );
 define( 'SPT_PLUGIN_SLUG', 'team-free' );
 define( 'SPT_PLUGIN_FILE', __FILE__ );
 define( 'SPT_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
-define( 'SPT_PLUGIN_VERSION', '4.0.0' );
+define( 'SPT_PLUGIN_VERSION', '4.1.0' );
 define( 'SPT_PLUGIN_ROOT', plugin_dir_url( __FILE__ ) );
 define( 'SPT_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
 // Opt-in diagnostic data reporting — see Admin\Dashboard\Diagnostics.

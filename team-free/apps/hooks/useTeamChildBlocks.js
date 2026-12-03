@@ -16,11 +16,16 @@
 import { useDispatch, useSelect } from '@wordpress/data';
 import { createBlock } from '@wordpress/blocks';
 import { useEffect } from '@wordpress/element';
+import { NEW_ITEM_PER_PAGE } from '../blocks/ajax-pagination/constants';
 
 const TEAM_GROUP_BLOCK = 'sptp/team-group';
 const AJAX_PAGINATION_BLOCK = 'sptp/ajax-pagination';
 const AJAX_SEARCH_BLOCK = 'sptp/ajax-member-search';
 const LIVE_FILTER_BLOCK = 'sptp/live-frontend-filter';
+
+const NEW_ADDON_ATTRIBUTES = {
+	[AJAX_PAGINATION_BLOCK]: { itemPerPage: NEW_ITEM_PER_PAGE },
+};
 
 const ADDON_BLOCKS = [AJAX_PAGINATION_BLOCK, AJAX_SEARCH_BLOCK, LIVE_FILTER_BLOCK];
 
@@ -87,7 +92,7 @@ const useTeamChildBlocks = (clientId, attributes) => {
 					const existing = cloneFrom?.find((b) => b.name === blockName);
 					return existing
 						? createBlock(blockName, existing.attributes, existing.innerBlocks)
-						: createBlock(blockName);
+						: createBlock(blockName, NEW_ADDON_ATTRIBUTES[blockName]);
 				});
 
 		// CASE 1: Wrap the block with team-group + addon children.

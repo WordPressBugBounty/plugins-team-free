@@ -1,8 +1,8 @@
+@use '../brand-tokens' as *;
+
 .sp-smart-team-range-control {
 	// Brand the WP focus ring (input border, etc.) instead of the default blue.
-	--wp-admin-theme-color: #2b5f47;
-	--wp-admin-theme-color-darker-10: #234e3a;
-	--wp-admin-theme-color-darker-20: #1c3d2d;
+	@include brand-tokens;
 
 	.components-range-control__thumb-wrapper span {
 		background-color: var(--sp-smart-team-primary-2-600);

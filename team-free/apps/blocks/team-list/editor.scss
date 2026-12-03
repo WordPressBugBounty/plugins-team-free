@@ -1,0 +1,49 @@
+// Choose Card Design (Figma 446:102002) — 118×57 tiles, each framed (1px
+// #98B0BF; active 1.5px #2B5F47 + check badge) around its own grey border.
+.sptp-list-style-picker {
+	.sp-smart-team-layouts.grid-2 {
+		gap: 10px;
+	}
+
+	.sp-smart-team-layout-card {
+		.sp-smart-layout-img {
+			overflow: hidden;
+			border: 1px solid #98b0bf;
+			border-radius: 4px;
+		}
+
+		&.active .sp-smart-layout-img {
+			border: 1.5px solid #2b5f47;
+		}
+
+		&.active .active-symbol {
+			z-index: 1;
+			top: 4.5px;
+			right: 4.5px;
+			line-height: 0;
+
+			svg {
+				width: 14px;
+				height: 14px;
+			}
+		}
+	}
+}
+
+.sptp-list-style-tile {
+	position: relative;
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	aspect-ratio: 118 / 57;
+	overflow: hidden;
+	background: #fff;
+	border: 1px solid #bbc2c7;
+	border-radius: 4px;
+
+	img {
+		position: absolute;
+		display: block;
+		max-width: none;
+	}
+}

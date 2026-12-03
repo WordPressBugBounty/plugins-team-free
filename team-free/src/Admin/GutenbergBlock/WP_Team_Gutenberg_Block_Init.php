@@ -115,13 +115,6 @@ if ( ! class_exists( 'WP_Team_Gutenberg_Block_Init' ) ) {
 
 			wp_enqueue_script( 'team-free-swiper' );
 			wp_enqueue_script( SPT_PLUGIN_SLUG );
-
-			// The admin stylesheet is not loaded inside the canvas, so the block
-			// placeholder select needs its own rules there.
-			wp_add_inline_style(
-				SPT_PLUGIN_SLUG,
-				'.sptp-gutenberg-shortcode{padding:0;line-height:24px}.sptp-gutenberg-shortcode select.sptp-shortcode-selector{width:250px;padding:5px 24px 5px 5px;border:1px solid #ccc;font-size:13px}'
-			);
 		}
 
 		/**

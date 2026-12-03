@@ -81,7 +81,8 @@ abstract class MemberLayoutBlock extends AbstractBlock {
 	 * @return array
 	 */
 	public static function inject_ajax_per_page( $parsed_block, $source_block = array(), $parent_block = null ) {
-		if ( 'sptp/grid' !== ( $parsed_block['blockName'] ?? '' ) ) {
+		// The Pro Alternating Grid / Spotlight render as a Grid in Free and page like one.
+		if ( ! in_array( $parsed_block['blockName'] ?? '', array( 'sptp/grid', 'sptp/team-list', 'sptp/alternating-grid', 'sptp/spotlight' ), true ) ) {
 			return $parsed_block;
 		}
 		unset( $parsed_block['attrs'][ self::AJAX_PER_PAGE_ATTR ] );
@@ -149,6 +150,11 @@ abstract class MemberLayoutBlock extends AbstractBlock {
 		$elements = isset( $attributes['cardElements'] ) && is_array( $attributes['cardElements'] ) ? $attributes['cardElements'] : array();
 		$elements = Pro_Gate::card_elements( $elements );
 		$ordered  = $this->ordered_elements( $elements );
+		// The list-1 / list-2 photo is their layout, so a block saved with it off
+		// still renders it. Twin of useCardSettings.js.
+		if ( in_array( $card_design, array( 'list-1', 'list-2' ), true ) && ! in_array( 'image', $ordered, true ) ) {
+			array_unshift( $ordered, 'image' );
+		}
 
 		$read_more = array(
 			'show'  => Pro_Gate::read_more_button( $attributes['readMoreButton'] ?? false ),
@@ -181,12 +187,13 @@ abstract class MemberLayoutBlock extends AbstractBlock {
 		// CSS or runtime, so every element renders at rest (the stored values
 		// are left untouched for Pro).
 
-		// Image Flip, Lazy Loading, Special Tag and Image Filter are Pro — Free
-		// has no render path for them (their stored attributes are left
-		// untouched). A Pro Hover Effect renders as 'none'.
+		// Image Flip, Special Tag and Image Filter are Pro — Free has no render
+		// path for them (their stored attributes are left untouched). Lazy
+		// Loading is free (off by default). A Pro Hover Effect renders as 'none'.
 		$image = array(
 			'resolution'   => isset( $attributes['imageResolution'] ) ? sanitize_key( $attributes['imageResolution'] ) : 'full',
 			'aspect'       => isset( $attributes['imageAspectRatio'] ) ? sanitize_html_class( $attributes['imageAspectRatio'] ) : '1-1',
+			'lazy'         => ! empty( $attributes['imageLazyLoad'] ),
 			'retina'       => ! empty( $attributes['imageRetina'] ),
 			'hover_effect' => Pro_Gate::image_hover_effect( $attributes['imageHoverEffect'] ?? 'none' ),
 		);
@@ -385,11 +392,11 @@ abstract class MemberLayoutBlock extends AbstractBlock {
 		// The overlay presets (overlay-1…overlay-5) are Pro and normalize to
 		// card-1 before this point (Pro_Gate::card_design()), so no overlay
 		// branch ships here.
-		$split_image      = in_array( $card_design, array( 'card-2', 'card-3', 'card-4', 'card-5' ), true );
-		$image_first      = in_array( $card_design, array( 'card-3', 'card-4', 'card-5' ), true );
+		$split_image      = in_array( $card_design, array( 'card-2', 'card-3', 'card-4', 'card-5', 'list-1', 'list-2' ), true );
+		$image_first      = in_array( $card_design, array( 'card-3', 'card-4', 'card-5', 'list-1', 'list-2' ), true );
 		$social_in_image  = in_array( $card_design, array( 'card-6', 'card-8' ), true );
 		$caption_in_image = ( 'card-8' === $card_design );
-		$side_column      = in_array( $card_design, array( 'card-9', 'card-10' ), true );
+		$side_column      = in_array( $card_design, array( 'card-9', 'card-10', 'list-3' ), true );
 		$side_keys        = array( 'image', 'name', 'role' );
 
 		$image_flyout = '';
@@ -670,8 +677,7 @@ abstract class MemberLayoutBlock extends AbstractBlock {
 
 	/**
 	 * Render the member photo per the Member Image settings (resolution,
-	 * aspect/hover modifier classes, retina srcset, lazy loading, special tag,
-	 * hover-flip second image).
+	 * aspect/hover modifier classes, retina srcset, lazy loading).
 	 *
 	 * @param array  $member Normalized member data.
 	 * @param array  $image  Member Image settings.
@@ -715,7 +721,8 @@ abstract class MemberLayoutBlock extends AbstractBlock {
 			$avatar_classes[] = 'sp-smart-team-card__avatar--effect-' . $hover_effect;
 		}
 
-		$alt = esc_attr( $member['alt'] );
+		$loading = ! empty( $image['lazy'] ) ? 'lazy' : 'eager';
+		$alt     = esc_attr( $member['alt'] );
 		// Member Details → Make Clickable: Only Image / Image and Name. The
 		// anchor wraps __image-wrap (a 100%×100% block, see __image-link in
 		// style.scss) so the avatar geometry is unchanged and the on-photo
@@ -735,7 +742,7 @@ abstract class MemberLayoutBlock extends AbstractBlock {
 						?>
 						srcset="<?php echo esc_attr( $srcset ); ?>"<?php endif; ?>
 					alt="<?php echo $alt; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_attr'd above. ?>"
-					loading="eager"
+					loading="<?php echo esc_attr( $loading ); ?>"
 				/>
 			</div>
 			<?php if ( $image_link ) : ?>

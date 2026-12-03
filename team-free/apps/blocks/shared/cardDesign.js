@@ -6,10 +6,12 @@
  * the exact same way (port of testimonial-pro's blocks/shared/cardDesign.js).
  */
 
+import { __ } from '@wordpress/i18n';
 import {
 	CardEight,
 	CardEleven,
 	CardFive,
+	CardFlip,
 	CardFour,
 	CardNine,
 	CardOne,
@@ -28,30 +30,33 @@ import {
 import { isFreeCardDesign } from './proGate';
 
 // The Select Card Design cells (Figma order) — no `label` so the inspector's
-// Layouts control stays icon-only; the first-insert picker derives its
-// tooltip text from `value`. `pro` is resolved once, here, from Pro_Gate's
+// Layouts control stays icon-only; `name` (Pro's names) is the tile tooltip in
+// both pickers and the active design's label on the inspector picker's head. `pro` is resolved once, here, from Pro_Gate's
 // localized free-design list (docs/pro-free-separation.md §5: one catalogue
 // per surface, honored by the shared control — both CardDesignPicker and the
 // inspector's Layouts control read this same flag).
 export const CARD_DESIGN_ITEMS = [
-	{ value: 'card-1', icon: <CardOne /> },
-	{ value: 'card-2', icon: <CardTwo /> },
-	{ value: 'card-3', icon: <CardThree /> },
-	{ value: 'card-4', icon: <CardFour /> },
-	{ value: 'card-5', icon: <CardFive /> },
-	{ value: 'card-6', icon: <CardSix /> },
-	{ value: 'card-8', icon: <CardEight /> },
-	{ value: 'card-9', icon: <CardNine /> },
-	{ value: 'card-10', icon: <CardTen /> },
-	{ value: 'card-11', icon: <CardEleven /> },
+	{ value: 'card-1', name: __('Classic', 'team-free'), icon: <CardOne /> },
+	{ value: 'card-2', name: __('Side Profile', 'team-free'), icon: <CardTwo /> },
+	{ value: 'card-3', name: __('Info Box', 'team-free'), icon: <CardThree /> },
+	{ value: 'card-4', name: __('Photo Raised', 'team-free'), icon: <CardFour /> },
+	{ value: 'card-5', name: __('Offset Panel', 'team-free'), icon: <CardFive /> },
+	{ value: 'card-6', name: __('Social View', 'team-free'), icon: <CardSix /> },
+	{ value: 'card-8', name: __('Ribbon', 'team-free'), icon: <CardEight /> },
+	{ value: 'card-9', name: __('ID Card', 'team-free'), icon: <CardNine /> },
+	{ value: 'card-10', name: __('Compact Bio', 'team-free'), icon: <CardTen /> },
+	{ value: 'card-11', name: __('Bio Header', 'team-free'), icon: <CardEleven /> },
+	// Pro's Flip Card — a locked tile here (Free ships no flip markup, CSS or
+	// runtime); Pro_Gate::card_design() renders a Pro-saved `flip` as card-1.
+	{ value: 'flip', name: __('Flip Card', 'team-free'), icon: <CardFlip /> },
 	// The overlay presets (Pro's 3D Carousel look, on Grid and Carousel in Pro) —
 	// always locked Pro tiles here: Free ships no overlay CSS or markup, and
 	// Pro_Gate::card_design() renders a Pro-saved overlay-N as card-1.
-	{ value: 'overlay-1', icon: <OverlayCardOne /> },
-	{ value: 'overlay-2', icon: <OverlayCardTwo /> },
-	{ value: 'overlay-3', icon: <OverlayCardThree /> },
-	{ value: 'overlay-4', icon: <OverlayCardFour /> },
-	{ value: 'overlay-5', icon: <OverlayCardFive /> },
+	{ value: 'overlay-1', name: __('Spotlight Overlay', 'team-free'), icon: <OverlayCardOne /> },
+	{ value: 'overlay-2', name: __('Caption', 'team-free'), icon: <OverlayCardTwo /> },
+	{ value: 'overlay-3', name: __('Detail Overlay', 'team-free'), icon: <OverlayCardThree /> },
+	{ value: 'overlay-4', name: __('Gradient Fade', 'team-free'), icon: <OverlayCardFour /> },
+	{ value: 'overlay-5', name: __('Diagonal', 'team-free'), icon: <OverlayCardFive /> },
 ].map((item) => ({ ...item, pro: !isFreeCardDesign(item.value) }));
 
 // Per-design control defaults. BASE_DEFAULTS holds every swappable control's
@@ -102,7 +107,16 @@ const BASE_ELEMENT_SHOWS = {
 // Designs whose layout Pro's Hover Content reveal would break (horizontal
 // splits and side-column/header cards) — the locked Hover Content row is not
 // shown there, matching Pro's inspector.
-export const HOVER_CONTENT_EXCLUDED = ['card-2', 'card-5', 'card-9', 'card-10', 'card-11'];
+export const HOVER_CONTENT_EXCLUDED = [
+	'card-2',
+	'card-5',
+	'card-9',
+	'card-10',
+	'card-11',
+	'list-1',
+	'list-2',
+	'list-3',
+];
 
 const BASE_DEFAULTS = {
 	contentAlignment: 'center',
@@ -269,6 +283,22 @@ const SPACING_SWAP_KEYS = ['imageBorderRadius', 'cardBorderRadius'];
 const isStockSide = (value, stock) =>
 	stock === '' ? value === '' || value === null || value === undefined : Number(value) === stock;
 
+// The exact value CardPaddingCompat.php pins onto 4.0.0 card-1 blocks.
+export const isLegacyCardOneInset = (spacing) => {
+	const d = spacing?.device || {};
+	const blank = (sides) =>
+		['top', 'right', 'bottom', 'left'].every((k) => (sides?.[k] ?? '') === '');
+	const desk = d.Desktop || {};
+	return (
+		(desk.top ?? '') === '' &&
+		Number(desk.right) === 20 &&
+		Number(desk.bottom) === 24 &&
+		Number(desk.left) === 20 &&
+		blank(d.Tablet) &&
+		blank(d.Mobile)
+	);
+};
+
 // Apply a card design: set `cardDesign` and swap every still-at-default
 // control to the new design's default (customized values are kept).
 export function applyCardDesign(newDesign, attributes, setAttributes) {
@@ -390,6 +420,15 @@ export function applyCardDesign(newDesign, attributes, setAttributes) {
 		if (showsChanged && atDefault) {
 			next.cardElements = cardElements.map((el) => ({ ...el, show: !!toShows[el.value] }));
 		}
+	}
+
+	// Leaving card-1 drops the 4.0.0 inset CardPaddingCompat pinned, while it is still untouched.
+	if (
+		(cardDesign || 'card-1') === 'card-1' &&
+		newDesign !== 'card-1' &&
+		isLegacyCardOneInset(attributes.cardInnerPadding)
+	) {
+		next.cardInnerPadding = undefined;
 	}
 
 	setAttributes(next);

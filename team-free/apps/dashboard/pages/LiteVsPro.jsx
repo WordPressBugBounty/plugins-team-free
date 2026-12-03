@@ -35,22 +35,31 @@ const CloseIcon = () => (
    passed through verbatim, with independent `new` / `hot` flags. Every count is
    the number of options the block inspector really offers — Free's side is the
    matching `Pro_Gate::FREE_*` list, Pro's side the full picker. Free-only
-   behaviour belongs here too (a Pro "no"), never a claim Free cannot keep. */
+   behaviour belongs here too (a Pro "no"), never a claim Free cannot keep.
+   `new` marks what the current release (4.1.0) added in Free or Pro — move
+   the badges on each release. */
 const FEATURES = [
 	{ title: __('All Free Version Features', 'team-free'), free: 'yes', pro: 'yes' },
 	{
 		title: __(
-			'Gutenberg Blocks (Grid, Carousel, 3D Carousel, Member Details, etc.)',
+			'Gutenberg Blocks (Grid, Carousel, List, 3D Carousel, Spotlight, Member Details, etc.)',
 			'team-free'
 		),
-		free: 12,
-		pro: 25,
+		free: 13,
+		pro: 29,
 		hot: true,
 	},
 	{
-		title: __('Member Card Designs (incl. 5 Overlay Designs)', 'team-free'),
+		title: __('Member Card Designs (incl. 5 Overlay Designs & Flip Card)', 'team-free'),
 		free: 3,
-		pro: 15,
+		pro: 16,
+		new: true,
+	},
+	{
+		title: __('Card Inner Padding (Space the Text Apart from the Card)', 'team-free'),
+		free: 'yes',
+		pro: 'yes',
+		new: true,
 	},
 	{
 		title: __('Grid Styles (Grid, Polaroid, Staggered)', 'team-free'),
@@ -81,6 +90,12 @@ const FEATURES = [
 		pro: 7,
 	},
 	{
+		title: __('Numbers Pagination Background, Active Background & Border Radius', 'team-free'),
+		free: 'yes',
+		pro: 'yes',
+		new: true,
+	},
+	{
 		title: __('Navigation Arrow Show on Hover & Custom Offsets', 'team-free'),
 		free: 'no',
 		pro: 'yes',
@@ -89,10 +104,41 @@ const FEATURES = [
 		title: __('3D Carousel Block (3D & Panorama Styles)', 'team-free'),
 		free: 'no',
 		pro: 'yes',
+	},
+	{
+		title: __('List Block Styles', 'team-free'),
+		free: 3,
+		pro: 3,
 		new: true,
 	},
 	{
-		title: __('Filter Members by Groups & Specific Members', 'team-free'),
+		title: __('List Zig Zag Orientation', 'team-free'),
+		free: 'no',
+		pro: 'yes',
+	},
+	{
+		title: __('Alternating Grid, Thumbnails Slider & Spotlight Blocks', 'team-free'),
+		free: 'no',
+		pro: 'yes',
+		new: true,
+	},
+	{
+		title: __(
+			'One-Click Layout Switching (Grid, Carousel, List, 3D Carousel, Alternating Grid, etc.)',
+			'team-free'
+		),
+		free: 3,
+		pro: 7,
+		new: true,
+	},
+	{
+		title: __('Filter Members by Department & Designation', 'team-free'),
+		free: 'yes',
+		pro: 'yes',
+		new: true,
+	},
+	{
+		title: __('Filter by Location, Language, Gender & Specific Members', 'team-free'),
 		free: 'no',
 		pro: 'yes',
 	},
@@ -110,7 +156,6 @@ const FEATURES = [
 		title: __('Ajax Member Search & Live Frontend Filter', 'team-free'),
 		free: 'no',
 		pro: 'yes',
-		new: true,
 		hot: true,
 	},
 	{
@@ -139,7 +184,13 @@ const FEATURES = [
 		pro: __('All', 'team-free'),
 	},
 	{
-		title: __('Image Flip, Lazy Loading, Special Tag & Image Filters', 'team-free'),
+		title: __('Member Image Lazy Loading', 'team-free'),
+		free: 'yes',
+		pro: 'yes',
+		new: true,
+	},
+	{
+		title: __('Image Flip, Special Tag & Image Filters', 'team-free'),
 		free: 'no',
 		pro: 'yes',
 	},
@@ -154,6 +205,11 @@ const FEATURES = [
 		pro: 'yes',
 	},
 	{
+		title: __('Member Skills per Member (Skill Bars & Buttons)', 'team-free'),
+		free: 3,
+		pro: __('Unlimited', 'team-free'),
+	},
+	{
 		title: __(
 			'Social Profiles Custom Styling (Color, Background, Border, Shadow)',
 			'team-free'
@@ -163,6 +219,11 @@ const FEATURES = [
 	},
 	{
 		title: __('Additional Information in the Member Card', 'team-free'),
+		free: 'no',
+		pro: 'yes',
+	},
+	{
+		title: __('Member Resume, Video, Photo Gallery & Hire Me Button', 'team-free'),
 		free: 'no',
 		pro: 'yes',
 	},
@@ -180,7 +241,6 @@ const FEATURES = [
 		title: __('Motion Effects', 'team-free'),
 		free: 'no',
 		pro: 'yes',
-		new: true,
 	},
 	{
 		title: __('SEO Schema Markup', 'team-free'),
@@ -192,6 +252,20 @@ const FEATURES = [
 		free: __('Free Patterns', 'team-free'),
 		pro: __('All Patterns', 'team-free'),
 		hot: true,
+	},
+	{
+		title: __(
+			'AI Team Builder Layouts (Grid, Carousel, 3D Carousel, Thumbnails Slider, Alternating Grid)',
+			'team-free'
+		),
+		free: 2,
+		pro: 5,
+		hot: true,
+	},
+	{
+		title: __('Preloader Styles', 'team-free'),
+		free: __('Spinner', 'team-free'),
+		pro: __('Spinner & Skeleton', 'team-free'),
 	},
 	{
 		title: __('Saved Templates (Convert Blocks to Shortcodes)', 'team-free'),
@@ -212,7 +286,12 @@ const FEATURES = [
 		pro: 'yes',
 	},
 	{
-		title: __('White Label', 'team-free'),
+		title: __('White Label Custom Labels (Member, Team, Department, Designation)', 'team-free'),
+		free: 'yes',
+		pro: 'yes',
+	},
+	{
+		title: __('White Label Branding (Plugin Name, Logo, Hide Branding)', 'team-free'),
 		free: 'no',
 		pro: 'yes',
 	},

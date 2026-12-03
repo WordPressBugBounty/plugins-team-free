@@ -66,14 +66,19 @@ class Member_REST {
 				'callback'            => array( $this, 'get_members' ),
 				'permission_callback' => array( $this, 'permission' ),
 				'args'                => array(
-					'per_page' => array( 'sanitize_callback' => 'absint' ),
-					'page'     => array( 'sanitize_callback' => 'absint' ),
-					'orderby'  => array( 'sanitize_callback' => 'sanitize_text_field' ),
-					'order'    => array( 'sanitize_callback' => 'sanitize_text_field' ),
-					'groups'   => array( 'sanitize_callback' => 'sanitize_text_field' ),
-					'include'  => array( 'sanitize_callback' => 'sanitize_text_field' ),
-					'exclude'  => array( 'sanitize_callback' => 'sanitize_text_field' ),
-					'random'   => array( 'sanitize_callback' => 'sanitize_text_field' ),
+					'per_page'     => array( 'sanitize_callback' => 'absint' ),
+					'page'         => array( 'sanitize_callback' => 'absint' ),
+					'orderby'      => array( 'sanitize_callback' => 'sanitize_text_field' ),
+					'order'        => array( 'sanitize_callback' => 'sanitize_text_field' ),
+					'groups'       => array( 'sanitize_callback' => 'sanitize_text_field' ),
+					'taxonomies'   => array(
+						'type'              => 'string',
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+					'tax_relation' => array( 'sanitize_callback' => 'sanitize_text_field' ),
+					'include'      => array( 'sanitize_callback' => 'sanitize_text_field' ),
+					'exclude'      => array( 'sanitize_callback' => 'sanitize_text_field' ),
+					'random'       => array( 'sanitize_callback' => 'sanitize_text_field' ),
 				),
 			)
 		);
@@ -87,7 +92,12 @@ class Member_REST {
 				'callback'            => array( $this, 'get_member_options' ),
 				'permission_callback' => array( $this, 'permission' ),
 				'args'                => array(
-					'groups' => array( 'sanitize_callback' => 'sanitize_text_field' ),
+					'groups'       => array( 'sanitize_callback' => 'sanitize_text_field' ),
+					'taxonomies'   => array(
+						'type'              => 'string',
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+					'tax_relation' => array( 'sanitize_callback' => 'sanitize_text_field' ),
 				),
 			)
 		);
@@ -201,6 +211,18 @@ class Member_REST {
 					),
 				);
 			}
+		}
+
+		$clauses = MemberQuery::taxonomy_clauses( MemberQuery::decode_taxonomy_rows( $request ? $request->get_param( 'taxonomies' ) : '' ) );
+		if ( ! empty( $clauses ) ) {
+			if ( count( $clauses ) > 1 ) {
+				$clauses['relation'] = 'OR' === strtoupper( (string) $request->get_param( 'tax_relation' ) ) ? 'OR' : 'AND';
+			}
+			$args['tax_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+				'relation' => 'AND',
+				...( ! empty( $args['tax_query'] ) ? array( $args['tax_query'][0] ) : array() ),
+				count( $clauses ) > 1 ? $clauses : $clauses[0],
+			);
 		}
 
 		$members = get_posts( $args );

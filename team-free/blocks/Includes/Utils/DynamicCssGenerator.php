@@ -15,6 +15,8 @@ namespace ShapedPlugin\WPTeam\Blocks\Includes\Utils;
 use ShapedPlugin\WPTeam\Blocks\Includes\Styles\Carousel;
 use ShapedPlugin\WPTeam\Blocks\Includes\Styles\Ajax_Pagination;
 use ShapedPlugin\WPTeam\Blocks\Includes\Styles\Grid;
+use ShapedPlugin\WPTeam\Blocks\Includes\Styles\Team_List;
+use ShapedPlugin\WPTeam\Blocks\Types\Team_List\Team_List as Team_List_Block;
 use ShapedPlugin\WPTeam\Blocks\Includes\Styles\Member_Bio;
 use ShapedPlugin\WPTeam\Blocks\Includes\Styles\Member_Description;
 use ShapedPlugin\WPTeam\Blocks\Includes\Styles\Member_Designation;
@@ -62,12 +64,22 @@ class DynamicCssGenerator {
 		$block_name = $this->attributes['blockName'] ?? '';
 
 		switch ( $block_name ) {
+			case 'alternating-grid':
+			case 'spotlight':
+				// Pro-only blocks, rendered through Grid's renderer
+				// (Pro_Gate::BLOCK_FALLBACK) — so they take Grid's CSS too.
 			case 'grid':
 				$grid = new Grid( $this->attributes );
 				return $grid->generate();
+			case 'team-list':
+				// The design the markup renders (Team_List::render_block()), as the editor does.
+				$this->attributes['cardDesign'] = Team_List_Block::resolve_design( $this->attributes );
+				$team_list                      = new Team_List( $this->attributes );
+				return $team_list->generate();
+			case 'thumbnails-slider':
 			case 'carousel-3d':
-				// Pro-only block, rendered through Carousel's renderer
-				// (Pro_Gate::BLOCK_FALLBACK) — so it takes Carousel's CSS too.
+				// Pro-only blocks, rendered through Carousel's renderer
+				// (Pro_Gate::BLOCK_FALLBACK) — so they take Carousel's CSS too.
 			case 'carousel':
 				$carousel = new Carousel( $this->attributes );
 				return $carousel->generate();

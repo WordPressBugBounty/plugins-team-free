@@ -125,6 +125,20 @@ class Elementor_Widget extends Widget_Base {
 			)
 		);
 
+		// Shown only once a template is picked; the editor script in
+		// `Elementor_Builder::enqueue_editor_script()` points it at that template.
+		$this->add_control(
+			'sptp_template_edit',
+			array(
+				'type'            => Controls_Manager::RAW_HTML,
+				'raw'             => $this->get_template_edit_link(),
+				'content_classes' => 'sptp-elementor-template-actions',
+				'condition'       => array(
+					'template_id!' => array( '', '0' ),
+				),
+			)
+		);
+
 		$this->add_control(
 			'sptp_template_actions',
 			array(
@@ -162,22 +176,42 @@ class Elementor_Widget extends Widget_Base {
 	}
 
 	/**
-	 * Edit / Add New saved template links shown under the control.
+	 * Edit link for the selected saved template.
+	 *
+	 * The control's markup is built once, not per selection, so the href
+	 * starts on the Saved Templates list and `data-edit-base` carries the
+	 * post.php prefix the editor script appends the chosen template id to.
 	 *
 	 * @return string
 	 */
-	protected function get_template_action_links() {
-		$edit_url = SavedTemplates::dashboard_url();
-		$new_url  = admin_url( 'post-new.php?post_type=' . SavedTemplates::POST_TYPE . '&sptpblock_inserter=true' );
+	protected function get_template_edit_link() {
+		$fallback_url = SavedTemplates::dashboard_url();
+		$edit_base    = admin_url( 'post.php?action=edit&post=' );
 
 		ob_start();
 		?>
 		<div class="sptp-elementor-template-buttons">
-			<a class="sptp-edit-template-btn" href="<?php echo esc_url( $edit_url ); ?>" target="_blank" rel="noopener noreferrer" style="color:#fff; background-color:#3e3e40; padding:12px 24px; border-radius:4px; display:inline-block; font-size:14px" onmouseover="this.style.backgroundColor='#4b4b4d'" onmouseout="this.style.backgroundColor='#3e3e40'">
+			<a class="<?php echo esc_attr( Elementor_Builder::EDIT_BUTTON_CLASS ); ?>" href="<?php echo esc_url( $fallback_url ); ?>" data-edit-base="<?php echo esc_url( $edit_base ); ?>" target="_blank" rel="noopener noreferrer" style="color:#fff; background-color:#3e3e40; padding:12px 24px; border-radius:4px; display:inline-block; font-size:14px" onmouseover="this.style.backgroundColor='#4b4b4d'" onmouseout="this.style.backgroundColor='#3e3e40'">
 				<span style="display:inline-block; transform:rotate(70deg); margin-right:4px">✎</span>
-				<span><?php echo esc_html__( 'Edit Saved Templates', 'team-free' ); ?></span>
+				<span><?php echo esc_html__( 'Edit Template', 'team-free' ); ?></span>
 			</a>
-			<a class="sptp-add-template-btn" href="<?php echo esc_url( $new_url ); ?>" target="_blank" rel="noopener noreferrer" style="color:#fff; background-color:#2b5f47; padding:10px 23px; border-radius:4px; display:inline-block; margin-top:15px; font-size:14px" onmouseover="this.style.backgroundColor='#20432f'" onmouseout="this.style.backgroundColor='#2b5f47'">
+		</div>
+		<?php
+		return ob_get_clean();
+	}
+
+	/**
+	 * Add New saved template link shown under the control.
+	 *
+	 * @return string
+	 */
+	protected function get_template_action_links() {
+		$new_url = admin_url( 'post-new.php?post_type=' . SavedTemplates::POST_TYPE . '&sptpblock_inserter=true' );
+
+		ob_start();
+		?>
+		<div class="sptp-elementor-template-buttons">
+			<a class="sptp-add-template-btn" href="<?php echo esc_url( $new_url ); ?>" target="_blank" rel="noopener noreferrer" style="color:#fff; background-color:#2b5f47; padding:10px 23px; border-radius:4px; display:inline-block; font-size:14px" onmouseover="this.style.backgroundColor='#20432f'" onmouseout="this.style.backgroundColor='#2b5f47'">
 				<span style="display:inline-block; font-size:18px; margin-right:4px;">+</span>
 				<span><?php echo esc_html__( 'Add New Template', 'team-free' ); ?></span>
 			</a>

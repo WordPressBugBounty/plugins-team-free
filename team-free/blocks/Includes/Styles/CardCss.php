@@ -28,6 +28,63 @@ if ( ! defined( 'ABSPATH' ) ) {
 abstract class CardCss {
 
 	/**
+	 * Designs with a Content Padding (whole card) + Inner Padding (text only) pair and no
+	 * Image Margin. Free's share of Pro's list: Pro designs render as card-1 here
+	 * (Pro_Gate::style_attributes()). Twin of INNER_PADDING_DESIGNS in cardDynamicCss.js.
+	 */
+	const INNER_PADDING_DESIGNS = array( 'card-1', 'card-2' );
+
+	/**
+	 * One `--sptp-inner-*` variable per set side; unset sides keep the design's SCSS
+	 * fallback. Twin of innerPaddingVars().
+	 *
+	 * @param string $device Device key.
+	 * @return array
+	 */
+	private function inner_padding_vars( $device ) {
+		$spacing = $this->attributes['cardInnerPadding'] ?? array();
+		$unit    = is_array( $spacing['unit'] ?? null ) ? ( $spacing['unit'][ $device ] ?? 'px' ) : ( $spacing['unit'] ?? 'px' );
+		$vars    = array();
+		foreach ( array( 'top', 'right', 'bottom', 'left' ) as $side ) {
+			$value = $spacing['device'][ $device ][ $side ] ?? '';
+			if ( '' !== $value && null !== $value ) {
+				$vars[ '--sptp-inner-' . $side ] = $value . ( $unit ? $unit : 'px' );
+			}
+		}
+		return $vars;
+	}
+
+	/**
+	 * Card Padding on list-2's tinted panel: the photo overlaps the panel on its
+	 * side (or its top on phones), so team-list/style.scss sets those clearances
+	 * as variables and the padding adds to them — a plain override would drop
+	 * them. Free's share of Pro's panel_padding(); twin of listPanelPadding().
+	 *
+	 * @param string $device Device key (Desktop|Tablet|Mobile).
+	 * @return string
+	 */
+	private function list_panel_padding( $device ) {
+		$spacing = $this->attributes['cardPadding'] ?? array();
+		$padding = Css_Helpers::responsive_spacing_value( $spacing, $device );
+		// An unset device inherits the larger one's padding; zero-filling it would reset it.
+		if ( '' === $padding ) {
+			return $padding;
+		}
+
+		$unit = Css_Helpers::get_unit( $spacing, $device );
+		$side = array();
+		foreach ( array( 'top', 'right', 'bottom', 'left' ) as $key ) {
+			$value        = $spacing['device'][ $device ][ $key ] ?? '';
+			$side[ $key ] = '' === $value ? '0' . $unit : $value . $unit;
+		}
+		$side['top']   = sprintf( 'calc(var(--sptp-list-clear-top, 0px) + %s)', $side['top'] );
+		$side['left']  = sprintf( 'calc(var(--sptp-list-clear-left, 0px) + %s)', $side['left'] );
+		$side['right'] = sprintf( 'calc(var(--sptp-list-clear-right, 0px) + %s)', $side['right'] );
+
+		return implode( ' ', array( $side['top'], $side['right'], $side['bottom'], $side['left'] ) );
+	}
+
+	/**
 	 * Block attributes (saved + defaults merged).
 	 *
 	 * @var array
@@ -90,12 +147,24 @@ abstract class CardCss {
 		// dynamicCss.js.
 		$card_design       = $this->attributes['cardDesign'] ?? 'card-1';
 		$is_overlay_design = is_string( $card_design ) && 0 === strpos( $card_design, 'overlay-' );
-		$box_on_content    = in_array( $card_design, array( 'card-3', 'card-4', 'card-5', 'overlay-2' ), true );
-		$card_padding      = Css_Helpers::responsive_spacing_value( $this->attributes['cardPadding'] ?? array(), $device );
-		$card_styles       = $box_on_content ? array() : array( 'padding' => $card_padding );
-		$content_styles    = $box_on_content && $this->spacing_has_value( $this->attributes['cardPadding'] ?? array() )
-			? array( 'padding' => $card_padding )
+		// list-2's tinted panel is its __content box, like card-3's.
+		$box_on_content = in_array( $card_design, array( 'card-3', 'card-4', 'card-5', 'overlay-2', 'list-2' ), true );
+		$card_padding   = Css_Helpers::responsive_spacing_value( $this->attributes['cardPadding'] ?? array(), $device );
+		$card_styles    = $box_on_content ? array() : array( 'padding' => $card_padding );
+		$content_styles = $box_on_content && $this->spacing_has_value( $this->attributes['cardPadding'] ?? array() )
+			? array( 'padding' => 'list-2' === $card_design ? $this->list_panel_padding( $device ) : $card_padding )
 			: array();
+		// Inner Padding: card-2's photo sits outside __content, so it pads directly; on card-1
+		// (photo in flow) the SCSS reads it as variables the photo cancels, keeping it flush.
+		// An empty cardDesign is the default card-1 (the editor folds it in the same way).
+		$inner_design = '' === $card_design ? 'card-1' : $card_design;
+		if ( in_array( $inner_design, self::INNER_PADDING_DESIGNS, true ) && $this->spacing_has_value( $this->attributes['cardInnerPadding'] ?? array() ) ) {
+			if ( 'card-2' === $inner_design ) {
+				$content_styles['padding'] = Css_Helpers::responsive_spacing_value( $this->attributes['cardInnerPadding'], $device );
+			} else {
+				$content_styles = array_merge( $content_styles, $this->inner_padding_vars( $device ) );
+			}
+		}
 		if ( 'Desktop' === $device ) {
 			// Image To Content Gap — the photo-to-text flex gap on card-2's split
 			// row. Image Area Gap is card-9's equivalent for its __side column.
@@ -125,7 +194,7 @@ abstract class CardCss {
 				&& ! empty( $this->attributes['imageMasking'] )
 				&& ! empty( $this->attributes['imageMaskShape'] );
 			$bg_on_content = ( $is_overlay_design && ! $bg_in_mask )
-				|| in_array( $card_design, array( 'card-3', 'card-4', 'card-5', 'card-6' ), true );
+				|| in_array( $card_design, array( 'card-3', 'card-4', 'card-5', 'card-6', 'list-2' ), true );
 
 			$card_bg       = Css_Helpers::background_styles( $this->attributes['cardBg'] ?? array() );
 			$card_hover_bg = Css_Helpers::background_styles( array( 'color' => $this->attributes['cardBg']['hover'] ?? array() ) );
@@ -249,11 +318,23 @@ abstract class CardCss {
 		// card, so a width would win over the right inset and a margin would shrink
 		// the full-bleed photo — skip them even if older values are saved. Twin of
 		// dynamicCss.js.
-		$avatar_width  = $this->size_dim_value( $this->attributes['imageSize'] ?? array(), 'width', $device );
-		$avatar_styles = $is_overlay_design ? array() : array(
-			'width'  => '100%' === $avatar_width ? '' : $avatar_width,
-			'height' => $this->size_dim_value( $this->attributes['imageSize'] ?? array(), 'height', $device ),
+		// Width / Height only apply under the Custom ratio (card_image_width() /
+		// custom_image_box()): a preset owns the box, so switching back from
+		// Custom drops the saved size.
+		$avatar_width  = Css_Helpers::card_image_width( $this->attributes, $device );
+		$image_box     = Css_Helpers::custom_image_box( $this->attributes['imageSize'] ?? array(), $this->attributes['imageAspectRatio'] ?? '', $device );
+		$avatar_styles = $is_overlay_design ? array() : array_merge(
+			array(
+				'width'  => '100%' === $avatar_width ? '' : $avatar_width,
+				'height' => '',
+			),
+			$image_box['styles']
 		);
+		// A Custom width must beat the row designs' flex sizing (card-2's flex: 1).
+		if ( ! $is_overlay_design && 'custom' === ( $this->attributes['imageAspectRatio'] ?? '' ) && '' !== $avatar_styles['width'] ) {
+			$avatar_styles['flex'] = '0 0 auto';
+		}
+		// Still honored on INNER_PADDING_DESIGNS: 4.0.0 content and published patterns set it there.
 		if ( ! $is_overlay_design && $this->spacing_has_value( $this->attributes['imageMargin'] ?? array() ) ) {
 			$avatar_styles['margin'] = Css_Helpers::responsive_spacing_value( $this->attributes['imageMargin'] ?? array(), $device );
 		}
@@ -261,6 +342,13 @@ abstract class CardCss {
 			'selector' => $base . ' .sp-smart-team-card__avatar',
 			'styles'   => $avatar_styles,
 		);
+		// A ratio box sizes itself, so the photo leaves the flow like the preset ratios.
+		if ( ! $is_overlay_design ) {
+			$rules[] = array(
+				'selector' => $base . ' .sp-smart-team-card__avatar--ratio-custom .sp-smart-team-card__image-wrap',
+				'styles'   => $image_box['wrap'],
+			);
+		}
 
 		// Responsive: Basic Information typography + margin (name/role/bio).
 		// Margin only emits when the user set a non-zero value, so card-design
@@ -487,6 +575,21 @@ abstract class CardCss {
 					'border-radius' => Css_Helpers::spacing_shorthand_value( $this->attributes['socialBorderRadius'] ?? array() ),
 				),
 			);
+
+			// List designs: Align Items (contentPosition) — the photo/text row's cross
+			// axis (team-list/style.scss). Twin of cardDynamicCss.js.
+			$list_align       = array(
+				'top'    => 'flex-start',
+				'center' => 'center',
+				'bottom' => 'flex-end',
+			);
+			$content_position = $this->attributes['contentPosition'] ?? '';
+			if ( in_array( $card_design, array( 'list-1', 'list-2', 'list-3' ), true ) && is_string( $content_position ) && isset( $list_align[ $content_position ] ) ) {
+				$rules[] = array(
+					'selector' => $base . ' .sp-smart-team-card',
+					'styles'   => array( '--sptp-list-align' => $list_align[ $content_position ] ),
+				);
+			}
 
 			// Non-responsive: card content alignment (text + flex children).
 			$content_alignment = $this->attributes['contentAlignment'] ?? '';

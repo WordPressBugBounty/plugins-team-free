@@ -10,13 +10,13 @@
 
 import { __ } from '@wordpress/i18n';
 
-/** Query Builder → Filter Members (Taxonomies / Specific are Pro). */
+/** Query Builder → Filter Members (Specific is Pro; Taxonomies is free). */
 export const PRO_NOTICE_QUERY = {
 	title: __('Show Exactly the Right Members', 'team-free'),
 	subtitle: __('Advanced filters for every member query.', 'team-free'),
 	features: [
-		__('Filter by taxonomy', 'team-free'),
 		__('Hand-pick specific members', 'team-free'),
+		__('Filter by Location, Language and Gender', 'team-free'),
 	],
 };
 
@@ -33,7 +33,7 @@ export const PRO_NOTICE_CARD_CONTENT = {
 	],
 };
 
-/** Member Image — masking, flip, lazy loading, special tag, hover, filter. */
+/** Member Image — masking, flip, special tag, hover, filter. */
 export const PRO_NOTICE_MEMBER_IMAGE = {
 	title: __('Make Every Photo Stand Out', 'team-free'),
 	subtitle: __('More ways to shape and style member photos.', 'team-free'),
@@ -42,7 +42,7 @@ export const PRO_NOTICE_MEMBER_IMAGE = {
 		__('Flip to a second photo', 'team-free'),
 		__('8 more hover effects', 'team-free'),
 		__('Blur, grayscale & more filters', 'team-free'),
-		__('Lazy loading & special tags', 'team-free'),
+		__('Special tags', 'team-free'),
 	],
 };
 
@@ -80,7 +80,7 @@ export const PRO_NOTICE_CAROUSEL_DISPLAY = {
 	title: __('Design Without Limits', 'team-free'),
 	subtitle: __('More ways to shape and present every slide.', 'team-free'),
 	features: [
-		__('12 more card designs', 'team-free'),
+		__('13 more card designs', 'team-free'),
 		__('Center, ticker & multi-row styles', 'team-free'),
 		__('Fade & spring effects', 'team-free'),
 		__('Vertical direction', 'team-free'),
@@ -94,9 +94,21 @@ export const PRO_NOTICE_GRID_DISPLAY = {
 	subtitle: __('More grid styles, plus filter and search.', 'team-free'),
 	features: [
 		__('Polaroid & staggered styles', 'team-free'),
-		__('12 more card designs', 'team-free'),
+		__('13 more card designs', 'team-free'),
 		__('Live frontend filter', 'team-free'),
 		__('Instant Ajax search', 'team-free'),
+	],
+};
+
+/** List → Display Settings (Zig Zag, filter and search are Pro). */
+export const PRO_NOTICE_LIST_DISPLAY = {
+	title: __('Make Your List Stand Out', 'team-free'),
+	subtitle: __('Alternate the rows, plus filter and search.', 'team-free'),
+	features: [
+		__('Zig zag orientation', 'team-free'),
+		__('Live frontend filter', 'team-free'),
+		__('Instant Ajax search', 'team-free'),
+		__('More layouts like Spotlight and Thumbnails Slider', 'team-free'),
 	],
 };
 

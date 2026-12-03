@@ -41,7 +41,7 @@ return array(
 	'hireBg'               => Att_Utils::background(
 		'bgColor',
 		'#2B5F47',
-		'linear-gradient(135deg,rgba(179,50,95,0.44) 0%,rgba(227,86,43,0.45) 100%)',
+		'linear-gradient(135deg,rgb(43,95,71) 0%,rgb(76,145,112) 100%)',
 		'#1E5138'
 	),
 	'hireBorder'           => Att_Utils::border( 'solid', '#2B5F47', '#1E5138' ),

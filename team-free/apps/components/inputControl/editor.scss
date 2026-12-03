@@ -1,3 +1,5 @@
+@use '../brand-tokens' as *;
+
 .sp-smart-team-pro-tab-panel {
 	.sp-smart-team-input-control .sp-smart-team-spacing-part-1 {
 		.sp-smart-team-header-input-control {
@@ -90,9 +92,7 @@
    block inspector panels are not rendered inside. */
 .sp-smart-team-input-control {
 	// Brand the WP focus ring instead of the default blue.
-	--wp-admin-theme-color: #2b5f47;
-	--wp-admin-theme-color-darker-10: #234e3a;
-	--wp-admin-theme-color-darker-20: #1c3d2d;
+	@include brand-tokens;
 
 	// Match the light border used by the select field.
 	.components-input-control__backdrop {

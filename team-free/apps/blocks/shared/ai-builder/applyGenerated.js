@@ -11,6 +11,12 @@
 
 import { getBlockType } from '@wordpress/blocks';
 import { applyCardDesign } from '../cardDesign';
+import { designSwitchPatch } from '../../team-list/styles';
+
+/**
+ * The List block: refine-only, with its own row-style switch.
+ */
+export const LIST_BLOCK = 'sptp/team-list';
 
 /**
  * Registered attribute defaults for a block.
@@ -31,14 +37,20 @@ export function registeredDefaults(blockName) {
 /**
  * Run the design picker logic and capture what it would write.
  *
- * Free's port: Grid and Carousel share `applyCardDesign()`; Pro's overlay
- * design swap and its grid-style / 3D-layout swaps have no Free counterpart.
+ * Free's port: Grid and Carousel share `applyCardDesign()`; the List's picker
+ * runs its own `designSwitchPatch()` (list-1…3 presets). Pro's overlay design
+ * swap and its grid-style / 3D-layout swaps have no Free counterpart.
  *
- * @param {string} design Design to apply.
- * @param {Object} base   Attributes the design switches from.
+ * @param {string} design    Design to apply.
+ * @param {Object} base      Attributes the design switches from.
+ * @param {string} blockName Block the design is applied to.
  * @return {Object} Attributes the design picker would set.
  */
-export function designSwaps(design, base) {
+export function designSwaps(design, base, blockName = '') {
+	if (LIST_BLOCK === blockName) {
+		return designSwitchPatch(base, design);
+	}
+
 	let swaps = {};
 	applyCardDesign(design, base, (next) => {
 		swaps = next;
@@ -101,7 +113,7 @@ export function buildAttributeUpdate({ blockName, attributes, changed = [], curr
 		return update;
 	}
 
-	const swaps = designSwaps(design, base);
+	const swaps = designSwaps(design, base, blockName);
 
 	if (swaps.cardElements && update.cardElements) {
 		update.cardElements = mergeElementRows(

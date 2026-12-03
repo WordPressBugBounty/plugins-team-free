@@ -225,21 +225,142 @@
    * shortcode on the page may have queued after this file.
    */
   function SPTeamIsotopeInit() {
-    if (typeof $.fn.isotope === "undefined" || !$(".sptp-isotope").length) {
+    if (!$(".sptp-isotope").length) {
       return;
     }
+    var hasIsotope = typeof $.fn.isotope !== "undefined";
 
-    var sptpIsotope = $(".sptp-isotope").isotope({
-      itemSelector: ".sp-team-item",
-      layoutMode: "fitRows"
-    });
+    // One Isotope per shortcode, driven only by its own buttons, so two
+    // Isotope teams on a page never filter each other.
+    $(".sptp-isotope").each(function () {
+      var $grid = $(this);
+      var $buttons = $grid
+        .closest(".sptp-section")
+        .find(".sptp-isotope-filter-buttons");
 
-    $("#sptp-isotope-filter-buttons").on("click", "button", function () {
-      $("#sptp-isotope-filter-buttons button").removeClass("active");
-      $(this).addClass("active");
-      sptpIsotope.isotope({ filter: $(this).attr("data-filter") });
+      // Without Isotope (dequeued in Settings and none from the theme) the
+      // buttons and the pages still work, by plain show / hide.
+      var apply = hasIsotope
+        ? function (filter) {
+            $grid.isotope({ filter: filter });
+          }
+        : function (filter) {
+            $grid.children(".sp-team-item").hide().filter(filter).show();
+          };
+      var pager = sptp_isotope_pager($grid, apply);
+
+      if (hasIsotope) {
+        $grid.isotope({
+          itemSelector: ".sp-team-item",
+          layoutMode: "fitRows",
+          filter: pager.filter("*")
+        });
+        // Photos on other pages load lazily, once their page is shown.
+        $grid.find("img").on("load", function () {
+          $grid.isotope("layout");
+        });
+      } else {
+        apply(pager.filter("*"));
+      }
+
+      $buttons.on("click", "button", function (event) {
+        event.preventDefault();
+        $buttons.find("button").removeClass("active");
+        $(this).addClass("active");
+        pager.page = 1;
+        apply(pager.filter($(this).attr("data-filter")));
+      });
     });
   }
+
+  /**
+   * Isotope pagination, in the browser: the pages are those of the members
+   * the active filter button matches, so a filter reaches every member and a
+   * page change keeps the filter. A grid without `data-per-page` (pagination
+   * off) is not paged: filter() hands the selector straight back.
+   *
+   * @param {jQuery} $grid The `.sptp-isotope` grid.
+   * @param {Function} apply Shows the members a filter() result matches.
+   * @return {Object} { page, filter( selector ) }.
+   */
+  function sptp_isotope_pager($grid, apply) {
+    var perPage = parseInt($grid.attr("data-per-page"), 10) || 0;
+    var $items = $grid.children(".sp-team-item");
+    var $pager = $grid.closest(".sptp-section").find(".sptp-isotope-pagination").first();
+    var selector = "*";
+    var pager = { page: Math.max(1, parseInt($grid.attr("data-page"), 10) || 1) };
+
+    // The server hid the other pages until now; Isotope shows and hides from here.
+    $items.removeClass("sptp-isotope-paged-out");
+
+    function link(page, html, extraClass, label) {
+      return (
+        '<a href="#" class="page-numbers' + (extraClass ? " " + extraClass : "") + '" data-page="' + page + '"' +
+        (label ? ' aria-label="' + $("<i>").text(label).html() + '"' : "") + ">" + html + "</a>"
+      );
+    }
+
+    // The same links paginate_links() prints: first, last, two either side, dots between.
+    function render(pages) {
+      if (!$pager.length) {
+        return;
+      }
+      if (pages <= 1) {
+        $pager.empty().parent().hide();
+        return;
+      }
+      var html = "";
+      var dots = false;
+      if (pager.page > 1) {
+        html += link(pager.page - 1, '<i class="fa fa-angle-left"></i>', "prev", $pager.attr("data-prev-label"));
+      }
+      for (var i = 1; i <= pages; i++) {
+        if (i === pager.page) {
+          html += '<span aria-current="page" class="page-numbers current">' + i + "</span>";
+          dots = false;
+        } else if (i === 1 || i === pages || Math.abs(i - pager.page) <= 2) {
+          html += link(i, i);
+          dots = false;
+        } else if (!dots) {
+          html += '<span class="page-numbers dots">&hellip;</span>';
+          dots = true;
+        }
+      }
+      if (pager.page < pages) {
+        html += link(pager.page + 1, '<i class="fa fa-angle-right"></i>', "next", $pager.attr("data-next-label"));
+      }
+      $pager.html(html).parent().show();
+    }
+
+    pager.filter = function (filterSelector) {
+      selector = filterSelector || "*";
+      if (!perPage) {
+        return selector;
+      }
+      var $matched = $items.filter(selector);
+      var pages = Math.max(1, Math.ceil($matched.length / perPage));
+      pager.page = Math.min(Math.max(1, pager.page), pages);
+      var shown = $matched.slice((pager.page - 1) * perPage, pager.page * perPage).get();
+      render(pages);
+      return function () {
+        return shown.indexOf(this) !== -1;
+      };
+    };
+
+    $pager.on("click", "a[data-page]", function (event) {
+      event.preventDefault();
+      pager.page = parseInt($(this).attr("data-page"), 10) || 1;
+      apply(pager.filter(selector));
+      // Bring the grid's top back into view after a page change.
+      var top = $grid.closest(".sptp-section").offset().top - 50;
+      if ($(window).scrollTop() > top) {
+        $("html, body").animate({ scrollTop: top }, 300);
+      }
+    });
+
+    return pager;
+  }
+
 
   // Initialize the carousel when the document is ready
   $(document).ready(function () {

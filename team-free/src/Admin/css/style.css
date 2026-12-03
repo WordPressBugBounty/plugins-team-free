@@ -6947,17 +6947,51 @@ a.sptp-live-demo-icon:focus {
 } */
 .sp-team-org-chart-container .sptp-member-avatar-img img {
 	position: relative;
-	/* display: inline-block; */
-	min-width: 120px;
+	min-width: 60px;
 	min-height: 60px;
 }
 
-.sp-team-org-chart-container {
-	overflow-y: scroll;
-	overflow-x: none;
+/*
+ * Chart builder: the tree takes its full width (never less than the box), so
+ * a parent stays centred over its children and a wide tree scrolls from the
+ * left edge instead of being cut off. [data-id] keeps it off the Live Preview.
+ */
+.sp-team-org-chart-container[data-id] {
+	overflow-x: auto;
+	overflow-y: hidden;
+}
+
+.sp-team-org-chart-container[data-id] .tree {
+	width: max-content;
+	min-width: 100%;
+	padding: 0 10px;
+	box-sizing: border-box;
 }
 
 /* A dependency-hidden Member Meta Fields row (e.g. on the Org Chart layout) stays hidden over the row's display: flex. */
 .sptp_style_generator_list .spf-fieldset-content .spf-field.spf-depend-hidden.spf-depend-on {
 	display: none;
+}
+
+/**
+ * Field: upload — the button, the URL input and Remove share one height.
+ */
+.spf-field.spf-field-upload .spf--wrap {
+	align-items: center;
+}
+
+.spf-field.spf-field-upload .spf--wrap input[type="text"],
+.spf-field.spf-field-upload .spf--wrap .button {
+	box-sizing: border-box;
+	height: 40px;
+	min-height: 40px;
+	padding-top: 0;
+	padding-bottom: 0;
+	line-height: 38px;
+}
+
+.spf-field.spf-field-upload .spf--wrap .button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
 }

@@ -30,6 +30,10 @@ const IMAGE_DIR = `${window.sptpBlocksEditor?.blocksUrl || ''}assets/images/pro-
  */
 function getLayoutCards() {
 	return [
+		{ title: __('Alternating Grid', 'team-free'), image: 'alternating-grid.webp' },
+		{ title: __('Thumbnails Slider', 'team-free'), image: 'thumbnails-slider.webp' },
+		{ title: __('Spotlight', 'team-free'), image: 'spotlight.webp' },
+		{ title: __('Flip Card', 'team-free'), image: 'flip-card.webp' },
 		{ title: __('3D Carousel', 'team-free'), image: 'carousel-3d.webp' },
 		{ title: __('Overlay Cards', 'team-free'), image: 'overlay-cards.webp' },
 		{ title: __('Center Carousel', 'team-free'), image: 'carousel-center.webp' },
@@ -47,8 +51,9 @@ function getLayoutCards() {
  */
 function getFeatures() {
 	return [
+		__('Alternating Grid, Thumbnails Slider & Spotlight', 'team-free'),
 		__('3D & Panorama Carousels', 'team-free'),
-		__('12 More Card Designs incl. Overlays', 'team-free'),
+		__('13 More Card Designs incl. Overlays & Flip Card', 'team-free'),
 		__('Center, Ticker & Multi-Row Carousels', 'team-free'),
 		__('Polaroid & Staggered Grids', 'team-free'),
 		__('Ajax Member Search & Live Filter', 'team-free'),
@@ -81,7 +86,7 @@ function LayoutLane() {
 							height="231"
 							// Eager on purpose: the lane is wider than the dialog and drifts,
 							// so lazy loading left the off-screen cards blank until they
-							// scrolled in. All seven previews total ~92 KB, shipped locally.
+							// scrolled in. All eleven previews total ~144 KB, shipped locally.
 							loading="eager"
 							decoding="async"
 						/>

@@ -117,7 +117,7 @@ class Blocks_Register {
 		}
 
 		// Layout blocks lead the inserter in this order; the rest keep folder order.
-		$priority = array( 'carousel', 'grid', 'carousel-3d' );
+		$priority = array( 'carousel', 'grid', 'team-list', 'alternating-grid', 'thumbnails-slider', 'spotlight', 'carousel-3d' );
 		$blocks   = array_merge( array_intersect( $priority, $blocks ), array_diff( $blocks, $priority ) );
 
 		return $blocks;

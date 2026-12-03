@@ -494,7 +494,7 @@ class Att_Utils {
 	public static function background(
 		$style = 'transparent',
 		$default_color = '#E9F4FFF2',
-		$gradient = 'linear-gradient(135deg,rgba(179,50,95,0.44) 0%,rgba(227,86,43,0.45) 100%)',
+		$gradient = 'linear-gradient(135deg,rgb(214,234,255) 0%,rgb(204,236,222) 100%)',
 		$hover_color = ''
 	) {
 		return array(

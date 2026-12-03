@@ -1,5 +1,6 @@
 import { memo, cloneElement, isValidElement, useEffect, useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { Tooltip } from '@wordpress/components';
 import { Icon, chevronLeft, chevronRight } from '@wordpress/icons';
 import Swiper from 'swiper';
 import { Navigation, Pagination } from 'swiper/modules';
@@ -15,8 +16,12 @@ import './editor.scss';
 // `ProBadge iconOnly` `.wpcp-pro-badge--corner`) the tile is dimmed with a
 // crown chip pinned to its corner, always visible, and clicking it does
 // nothing — only a Pro notice's Upgrade button links to pricing.
+//
+// Hover/focus shows the preset's name in a WP <Tooltip> (wp-carousel-free's
+// pattern), free and Pro tiles alike; no native `title`, which would double up.
 const Layout = ({ layout, handleActive, activeLayout, displayActive }) => {
-	const { icon, value, label, pro } = layout;
+	const { icon, value, label, name, tooltip, pro } = layout;
+	const tooltipText = tooltip || name || label;
 	const isActive = value === activeLayout;
 
 	// Pass `active` into the icon so SVGs can render their own active state
@@ -30,23 +35,38 @@ const Layout = ({ layout, handleActive, activeLayout, displayActive }) => {
 		handleActive(value);
 	};
 
-	return (
-		<div
+	// Native <button> so each tile is keyboard-focusable (the tooltip shows on
+	// focus too); the accessible name is the preset's name.
+	const card = (
+		<button
+			type="button"
 			onClick={onClick}
 			className={`sp-smart-team-layout-card ${isActive && !pro ? 'active' : 'inactive'}${
 				pro ? ' is-pro' : ''
 			}`}
-			title={pro ? __('Available in Smart Team Pro', 'team-free') : undefined}
+			aria-label={tooltipText || undefined}
+			aria-pressed={pro ? undefined : isActive}
+			aria-disabled={pro ? 'true' : undefined}
 		>
 			{isActive && displayActive && !pro && (
 				<span className="active-symbol">
 					<RightSymbolIcon />
 				</span>
 			)}
-			<div className="sp-smart-layout-img">{renderedIcon}</div>
+			<span className="sp-smart-layout-img">{renderedIcon}</span>
 			{pro && <ProChip corner />}
-			{label && <p className="sp-smart-team-layout-title">{label}</p>}
-		</div>
+			{label && <span className="sp-smart-team-layout-title">{label}</span>}
+		</button>
+	);
+
+	if (!tooltipText) {
+		return card;
+	}
+
+	return (
+		<Tooltip text={tooltipText} placement="top">
+			{card}
+		</Tooltip>
 	);
 };
 
@@ -141,7 +161,10 @@ const Layouts = ({
 		setAttributes({ [attributesKey]: value });
 	};
 
-	const activeName = showActiveName ? items?.find((item) => item.value === attributes)?.name : '';
+	// A Pro-saved value renders as its free fallback, so it is not named here
+	// (its tile is not marked active either).
+	const activeItem = showActiveName ? items?.find((item) => item.value === attributes) : null;
+	const activeName = activeItem && !activeItem.pro ? activeItem.name : '';
 
 	const renderLayout = (layout) => (
 		<Layout

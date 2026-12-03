@@ -117,23 +117,70 @@ export const paginationCss = (attributes, base, device) => {
 		});
 	}
 
+	// New-style Numbers (radius set) honor Width; 4.0.0 chips keep the stylesheet's 28px floor.
+	if (
+		style === 'number' &&
+		attributes.paginationDotsRadius?.value !== undefined &&
+		attributes.paginationDotsRadius.value !== ''
+	) {
+		rules.push({
+			selector: `${base} .sp-smart-team-swiper-pagination .swiper-pagination-bullet`,
+			styles: {
+				'min-width': singleResponsiveValue(attributes.paginationDotsWidth, device),
+				'box-sizing': 'border-box',
+				padding: '0',
+			},
+		});
+	}
+
 	if (device === 'Desktop') {
-		rules.push(
-			{
-				selector: `${base} .sp-smart-team-swiper-pagination.swiper-pagination`,
-				styles: {
-					'justify-content': FLEX_ALIGN[attributes.paginationDotsPosition] || 'center',
+		rules.push({
+			selector: `${base} .sp-smart-team-swiper-pagination.swiper-pagination`,
+			styles: {
+				'justify-content': FLEX_ALIGN[attributes.paginationDotsPosition] || 'center',
+			},
+		});
+
+		const color = attributes.paginationDotsColor || '';
+		const active = attributes.paginationDotsActiveColor || '';
+		const pag = `${base} .sp-smart-team-swiper-pagination`;
+		const bg = attributes.paginationDotsBg || '';
+		const activeBg = attributes.paginationDotsActiveBg || '';
+		const radius = attributes.paginationDotsRadius;
+		// Color / Active Color follow Pro (and WP Carousel): Numbers color the text over an
+		// optional chip fill, the rest color the bullets. A Pro Fraction / Scrollbar renders
+		// as Dots with the stylesheet colors — its stored colors mean something else (text,
+		// track), so they never reach a bullet.
+		if (style === 'number') {
+			rules.push(
+				{
+					selector: `${pag} .swiper-pagination-bullet`,
+					styles: {
+						'background-color': bg || 'transparent',
+						color,
+						...(radius?.value !== undefined &&
+							radius.value !== '' && {
+								'border-radius': `${radius.value}${radius.unit || '%'}`,
+							}),
+					},
 				},
-			},
-			{
-				selector: `${base} .sp-smart-team-swiper-pagination .swiper-pagination-bullet`,
-				styles: { 'background-color': attributes.paginationDotsColor || '' },
-			},
-			{
-				selector: `${base} .sp-smart-team-swiper-pagination .swiper-pagination-bullet-active`,
-				styles: { 'background-color': attributes.paginationDotsActiveColor || '' },
-			}
-		);
+				{
+					selector: `${pag} .swiper-pagination-bullet-active, ${pag} .swiper-pagination-bullet:hover`,
+					styles: { color: active, ...(activeBg && { 'background-color': activeBg }) },
+				}
+			);
+		} else if (!['fraction', 'scrollbar'].includes(stored)) {
+			rules.push(
+				{
+					selector: `${pag} .swiper-pagination-bullet`,
+					styles: { 'background-color': color },
+				},
+				{
+					selector: `${pag} .swiper-pagination-bullet-active, ${pag} .swiper-pagination-bullet:hover`,
+					styles: { 'background-color': active },
+				}
+			);
+		}
 	}
 
 	return rules;

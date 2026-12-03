@@ -1,5 +1,5 @@
 /**
- * Attribute mapping for layout-block transforms (Grid ↔ Carousel).
+ * Attribute mapping for layout-block transforms (Grid ↔ Carousel ↔ List).
  *
  * Port of Pro's: only what the user actually changed travels — a value still
  * equal to the donor's stock look for its card design falls back to the
@@ -13,9 +13,29 @@ import {
 	designSwaps,
 	registeredDefaults,
 } from '../ai-builder/applyGenerated';
+import { STYLE_PRESETS as LIST_PRESETS } from '../../team-list/styles';
+
+const TEAM_LIST = 'sptp/team-list';
+const LIST_DESIGNS = ['list-1', 'list-2', 'list-3'];
 
 // Editor-only flags that must never ride into a real block.
 const NEVER_COPIED = ['cardDesign', 'isPreview'];
+
+/**
+ * The List offers only its `list-*` designs, which no other block offers — so
+ * a List target starts on List Style One and a list design leaving the List
+ * becomes card-1. Port of Pro's targetDesign().
+ *
+ * @param {string} design          Donor card design.
+ * @param {string} targetBlockName Target block name.
+ * @return {string} Design for the target.
+ */
+function targetDesign(design, targetBlockName) {
+	if (TEAM_LIST === targetBlockName) {
+		return 'list-1';
+	}
+	return LIST_DESIGNS.includes(design) ? 'card-1' : design;
+}
 
 function isEqual(a, b) {
 	if (a === b) {
@@ -43,6 +63,10 @@ function isEqual(a, b) {
  */
 function stockAttributes(blockName, design) {
 	const defaults = registeredDefaults(blockName);
+	// The List's styles are presets over its registered (Style One) defaults.
+	if (TEAM_LIST === blockName) {
+		return { ...defaults, ...(LIST_PRESETS[design] || {}) };
+	}
 	return design ? { ...defaults, ...designSwaps(design, defaults) } : defaults;
 }
 
@@ -84,7 +108,7 @@ export default function mapAttributesToBlock(attributes, sourceBlockName, target
 
 	return buildAttributeUpdate({
 		blockName: targetBlockName,
-		attributes: { ...custom, cardDesign: attributes.cardDesign },
+		attributes: { ...custom, cardDesign: targetDesign(attributes.cardDesign, targetBlockName) },
 		changed: [...Object.keys(custom), 'cardDesign'],
 	});
 }

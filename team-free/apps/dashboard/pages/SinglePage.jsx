@@ -254,7 +254,7 @@ const SinglePage = () => {
 		<div className="sptp-single-page">
 			<div className="sptp-single-page__head">
 				<div className="sptp-single-page__text">
-					<h2>{__('Template Type', 'team-free')}</h2>
+					<h2>{__('Member Details Template Type', 'team-free')}</h2>
 					<p>{__('Select your preferred template type to customize', 'team-free')}</p>
 				</div>
 

@@ -10,6 +10,7 @@
 namespace ShapedPlugin\WPTeam\Blocks\Includes\AI;
 
 use ShapedPlugin\WPTeam\Blocks\Includes\Pro_Gate;
+use ShapedPlugin\WPTeam\Blocks\Types\Team_List\Team_List;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -37,6 +38,14 @@ class AICatalogBuilder {
 	const BLOCKS = array( 'grid', 'carousel' );
 
 	/**
+	 * Layout blocks the builder only refines: an existing block's settings are
+	 * adjusted, but it is never built, routed to or answered with a pattern.
+	 *
+	 * @var string[]
+	 */
+	const REFINE_ONLY_BLOCKS = array( 'team-list' );
+
+	/**
 	 * Value shapes referenced by more than one catalog line, spelled out once.
 	 */
 	const SHAPES = 'Value shapes referenced below:
@@ -55,8 +64,7 @@ class AICatalogBuilder {
 	 * Member-card attributes both layout blocks share. `{…}` tokens are filled
 	 * from Pro_Gate's free lists.
 	 */
-	const BASE_CATALOG = '- "cardDesign": {designs} — the card template; ALWAYS set it on a new block. card-1 photo on top, centred text; card-2 horizontal photo beside the text; card-3 text panel overlapping the photo.
-	- "columns": <responsive> with unit "" (items per row, {max_columns})
+	const BASE_CATALOG = '{design_line}
 	- "contentAlignment": "left"|"center"|"right"
 	- "elements": { "<element>": bool } — show or hide Member Information rows. Elements: {elements}. Only list the ones you change. "Basic Information" = "name", "role", "bio"; "photo"/"image" = "image"; "social profiles"/"social icons" = "social". "skills" = "skills". Contact details and custom fields are not available — never mention them.
 	- "limit": int (1-50, members shown), "orderBy": "date"|"title"|"modified"|"menu_order", "order": "asc"|"desc", "enableRandomOrder": bool
@@ -65,13 +73,41 @@ class AICatalogBuilder {
 	- "imageHoverEffect": {image_hover_effects}
 	- "imageMasking": bool (clip the photo to a diamond shape), "imageMaskShape": {mask_shapes} (only read while imageMasking is true — set both)
 	- "imageResolution": "full"|"thumbnail"|"medium"|"medium_large"|"large", "imageSize": { "device": { "Desktop": { "width": number, "height": number } }, "unit": { "Desktop": { "width": "%"|"px", "height": "px" } } }, "imageMargin": <padding>
-	- "imagePosition": "left"|"right", "imageContentGap": <range> — which side the photo sits beside the text; only card-2 reads it. When the user asks for the photo on the left/right (beside the text), also set "cardDesign": "card-2".
+{image_position_line}
 	- Name text: {text:name}, "nameHtmlTag": "h1"|"h2"|"h3"|"h4"|"h5"|"h6", "nameColorHover": <color>
 	- Role (job title) text: {text:role}
 	- Bio text: {text:bio}, "bioSource": {bio_sources} ("short" = Short Bio, "full" = full description)
 	- "socialIconStyle": "style-1"|"style-2"|"style-3"|"style-4"
 	- "showMemberDetails": bool (clicking the photo opens the member\'s single page)
 	- "sectionBg": <background>, "sectionPadding": <padding> — the box around the whole block';
+
+	/**
+	 * Grid / Carousel card-design and column lines (List has neither).
+	 */
+	const CARD_DESIGN_LINE = '- "cardDesign": {designs} — the card template; ALWAYS set it on a new block. card-1 photo on top, centred text; card-2 horizontal photo beside the text; card-3 text panel overlapping the photo.
+	- "columns": <responsive> with unit "" (items per row, {max_columns})';
+
+	/**
+	 * Grid / Carousel photo side — only card-2 reads it.
+	 */
+	const CARD_IMAGE_POSITION_LINE = '	- "imagePosition": "left"|"right", "imageContentGap": <range> — which side the photo sits beside the text; only card-2 reads it. When the user asks for the photo on the left/right (beside the text), also set "cardDesign": "card-2".';
+
+	/**
+	 * List card-design line: one member per row, never columns.
+	 */
+	const LIST_DESIGN_LINE = '- "cardDesign": {designs} — the list row style; one member per row, there are no columns. list-1 large square photo beside the text; list-2 round photo beside a padded text panel; list-3 compact row with a small round avatar.';
+
+	/**
+	 * List photo side — every list design reads it.
+	 */
+	const LIST_IMAGE_POSITION_LINE = '	- "imagePosition": "left"|"right" — which side of the row the photo sits on (every list design).';
+
+	/**
+	 * List-only row spacing, row alignment and the pagination addon toggle.
+	 */
+	const LIST_CATALOG = '- "verticalGap": <range> (space between rows)
+	- "contentPosition": "top"|"center"|"bottom" — vertical alignment of the photo and text within a row
+	- "ajaxPagination": bool (adds a Load More / pagination control)';
 
 	/**
 	 * Grid-only gaps and the pagination addon toggle.
@@ -86,7 +122,7 @@ class AICatalogBuilder {
 	- "columnGap": <responsive> (space between cards), "slideToScroll": <responsive> with unit ""
 	- "sliderAutoPlay": bool, "carouselAutoplayDelay": <range> with unit "ms" (500-10000), "carouselSpeed": <range> with unit "ms" (slide transition, 100-5000), "pauseOnHover": bool, "infiniteLoop": bool, "carouselDirection": "rtl" (cards move right to left, default)|"ltr" (cards move left to right)
 	- "enableNavigationArrow": bool, "navIconName": {nav_arrow_styles}, "navIconPosition": "vertical_center"|"top_left"|"top_center"|"top_right"|"bottom_left"|"bottom_center"|"bottom_right", "navIconColor": <color>, "navIconColorHover": <color>, "navIconBgColor": <color>, "navIconBgColorHover": <color>
-	- "enablePaginationDots": bool, "paginationStyle": {pagination_styles}, "paginationDotsColor": <color>, "paginationDotsActiveColor": <color>';
+	- "enablePaginationDots": bool, "paginationStyle": {pagination_styles}, "paginationDotsColor": <color>, "paginationDotsActiveColor": <color> (also the hover color)';
 
 	/**
 	 * Normalize a block name to its bare slug.
@@ -97,16 +133,33 @@ class AICatalogBuilder {
 	public static function slug( string $block_name ): string {
 		$slug = str_replace( 'sptp/', '', $block_name );
 
-		return in_array( $slug, self::BLOCKS, true ) ? $slug : 'grid';
+		return in_array( $slug, self::BLOCKS, true ) || self::is_refine_only( $slug ) ? $slug : 'grid';
 	}
 
 	/**
-	 * Free card designs, without Pro_Gate's '' (unset) entry.
+	 * Whether a block is refine-only (see REFINE_ONLY_BLOCKS).
 	 *
+	 * @param string $block_name Block name, with or without the `sptp/` prefix.
+	 * @return bool
+	 */
+	public static function is_refine_only( string $block_name ): bool {
+		return in_array( str_replace( 'sptp/', '', $block_name ), self::REFINE_ONLY_BLOCKS, true );
+	}
+
+	/**
+	 * Free card designs for one block. Grid / Carousel: Pro_Gate's list without
+	 * its '' (unset) entry and without the List block's own list-1…3. List: only
+	 * list-1…3.
+	 *
+	 * @param string $block_name Block name, with or without the `sptp/` prefix.
 	 * @return string[]
 	 */
-	public static function card_designs(): array {
-		return array_values( array_filter( Pro_Gate::FREE_CARD_DESIGNS ) );
+	public static function card_designs( string $block_name = 'grid' ): array {
+		if ( 'team-list' === self::slug( $block_name ) ) {
+			return Team_List::DESIGNS;
+		}
+
+		return array_values( array_diff( array_filter( Pro_Gate::FREE_CARD_DESIGNS ), Team_List::DESIGNS ) );
 	}
 
 	/**
@@ -125,10 +178,16 @@ class AICatalogBuilder {
 	 * @return string Catalog lines.
 	 */
 	public static function get_catalog( string $block_name ): string {
-		$slug = self::slug( $block_name );
+		$slug    = self::slug( $block_name );
+		$is_list = 'team-list' === $slug;
+
+		$layout_tokens = array(
+			'{design_line}'         => $is_list ? self::LIST_DESIGN_LINE : self::CARD_DESIGN_LINE,
+			'{image_position_line}' => $is_list ? self::LIST_IMAGE_POSITION_LINE : self::CARD_IMAGE_POSITION_LINE,
+		);
 
 		$tokens = array(
-			'{designs}'             => self::enum( self::card_designs() ),
+			'{designs}'             => self::enum( self::card_designs( $slug ) ),
 			'{max_columns}'         => 'carousel' === $slug ? '1-8' : '1-6',
 			'{elements}'            => self::enum( Pro_Gate::FREE_CARD_ELEMENTS, ', ' ),
 			'{image_hover_effects}' => self::enum( Pro_Gate::FREE_IMAGE_HOVER_EFFECTS ),
@@ -139,13 +198,15 @@ class AICatalogBuilder {
 			'{pagination_styles}'   => self::enum( Pro_Gate::FREE_PAGINATION_STYLES ),
 		);
 
-		$base = strtr( self::BASE_CATALOG, $tokens );
+		$base = strtr( strtr( self::BASE_CATALOG, $layout_tokens ), $tokens );
 		$base = preg_replace_callback( '/\{text:([a-zA-Z]+)\}/', array( self::class, 'text_group' ), $base );
 
 		$catalog = self::SHAPES . "\n\n" . $base;
 
 		if ( 'carousel' === $slug ) {
 			$catalog .= "\n" . strtr( self::CAROUSEL_CATALOG, $tokens );
+		} elseif ( $is_list ) {
+			$catalog .= "\n" . self::LIST_CATALOG;
 		} else {
 			$catalog .= "\n" . self::GRID_CATALOG;
 		}

@@ -104,12 +104,18 @@ return array_merge(
 		'paginationDotsWidth'        => Att_Utils::single_responsive( 12, 12, 12, 'px' ),
 		'paginationDotsHeight'       => Att_Utils::single_responsive( 12, 12, 12, 'px' ),
 		// Strokes style: the active bullet stretches to this width.
-		'activePaginationDotsWidth'  => Att_Utils::single_responsive( 50, 50, 50, 'px' ),
+		// Strokes style (Pro): never read in Free; Pro's default, so a saved value round-trips.
+		'activePaginationDotsWidth'  => Att_Utils::single_responsive( 22, 22, 22, 'px' ),
 		// Scrollbar style: the track (and its drag) thickness.
 		'paginationScrollbarHeight'  => Att_Utils::single_responsive( 6, 6, 6, 'px' ),
 		'paginationDotsSpaceBetween' => Att_Utils::single_responsive( 8, 8, 8, 'px' ),
 		'paginationDotsColor'        => Att_Utils::string( '#D9EAE0' ),
 		'paginationDotsActiveColor'  => Att_Utils::string( '#2B5F47' ),
+		// Number (and Pro's Fraction) only: the chip fill, Normal and Hover & Active, and the
+		// Number chip radius; empty keeps the stylesheet's 4px corners (4.0.0), the picker seeds 100%.
+		'paginationDotsBg'           => Att_Utils::string( '' ),
+		'paginationDotsActiveBg'     => Att_Utils::string( '' ),
+		'paginationDotsRadius'       => Att_Utils::range_control( '', '%' ),
 		'paginationDotsMargin'       => Att_Utils::responsive_spacing( 24, 0, 0, 0, 'px', false ),
 		// left | center | right (justify-content of the pagination row).
 		'paginationDotsPosition'     => Att_Utils::button_group( 'center' ),

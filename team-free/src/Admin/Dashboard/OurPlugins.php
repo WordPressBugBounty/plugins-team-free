@@ -4,8 +4,9 @@
  *
  * Reads the plugin cards from WordPress.org's own plugin directory (`plugins_api()`, cached for 24h) and works
  * out each one's install state. Installing and activating are left to core: the returned links point at
- * `update.php?action=install-plugin` and `plugins.php?action=activate`, which do their own nonce and
- * capability checks, so this class never installs anything itself.
+ * core's `wp/v2/plugins` REST route (the dashboard calls it from the card, no page load), which does its own
+ * capability checks, so this class never installs anything itself. `file` is that route's plugin id
+ * (`folder/main-file`, no `.php`).
  *
  * @package ShapedPlugin\WPTeam\Admin\Dashboard
  */
@@ -154,36 +155,14 @@ class OurPlugins {
 			$status = is_plugin_active( $file ) ? 'active' : 'installed';
 		}
 
-		$install_url  = '';
-		$activate_url = '';
-		if ( 'not_installed' === $status && current_user_can( 'install_plugins' ) ) {
-			$install_url = add_query_arg(
-				array(
-					'action'   => 'install-plugin',
-					'plugin'   => $slug,
-					'_wpnonce' => wp_create_nonce( 'install-plugin_' . $slug ),
-				),
-				self_admin_url( 'update.php' )
-			);
-		}
-		if ( 'installed' === $status && current_user_can( 'activate_plugins' ) ) {
-			$activate_url = add_query_arg(
-				array(
-					'action'   => 'activate',
-					'plugin'   => $file,
-					'_wpnonce' => wp_create_nonce( 'activate-plugin_' . $file ),
-				),
-				self_admin_url( 'plugins.php' )
-			);
-		}
-
 		return array_merge(
 			$plugin,
 			array(
 				'status'              => $status,
-				'installUrl'          => $install_url,
-				'activateUrl'         => $activate_url,
-				'detailsUrl'          => 'https://wordpress.org/plugins/' . $slug . '/',
+				'file'                => preg_replace( '/\.php$/', '', $file ),
+				'canInstall'          => current_user_can( 'install_plugins' ),
+				'canActivate'         => current_user_can( 'activate_plugins' ),
+				'detailsUrl'          => self_admin_url( 'plugin-install.php?tab=plugin-information&plugin=' . rawurlencode( $slug ) . '&TB_iframe=true&width=772&height=550' ),
 				'activeInstallsLabel' => self::installs_label( $plugin['activeInstalls'] ),
 				'lastUpdatedLabel'    => self::updated_label( $plugin['lastUpdated'] ),
 			)

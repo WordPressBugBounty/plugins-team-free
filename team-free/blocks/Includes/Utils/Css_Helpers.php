@@ -48,6 +48,94 @@ class Css_Helpers {
 	}
 
 	/**
+	 * Each design's own photo width — what a preset ratio renders (mirrors team-list
+	 * STYLE_PRESETS). Only the free designs: a Pro design reaches CardCss as card-1
+	 * (Pro_Gate::style_attributes()). Twin of PRESET_IMAGE_WIDTHS (cardDynamicCss.js).
+	 */
+	const PRESET_IMAGE_WIDTHS = array(
+		'list-1' => '282px',
+		'list-2' => '218px',
+		'list-3' => '80px',
+	);
+
+	/**
+	 * Photo width per device. Custom W×H only lives under the Custom ratio (WP
+	 * Carousel Pro's rule); a preset renders the design width, so a stale custom
+	 * width never shrinks it. Twin of cardImageWidth() (cardDynamicCss.js).
+	 *
+	 * @param array  $attributes Block attributes.
+	 * @param string $device     Desktop|Tablet|Mobile.
+	 * @return string
+	 */
+	public static function card_image_width( $attributes, $device ) {
+		if ( 'custom' !== ( $attributes['imageAspectRatio'] ?? '' ) ) {
+			return self::PRESET_IMAGE_WIDTHS[ $attributes['cardDesign'] ?? '' ] ?? '';
+		}
+		$size  = is_array( $attributes['imageSize'] ?? null ) ? $attributes['imageSize'] : array();
+		$value = $size['device'][ $device ]['width'] ?? '';
+		if ( '' === $value || null === $value ) {
+			return '';
+		}
+		return $value . ( $size['unit'][ $device ]['width'] ?? 'px' );
+	}
+
+	/**
+	 * Height side of the photo box (WP Carousel Pro's customAspectBoxCss). A preset
+	 * ratio owns the height, so a saved Custom height never leaks into it. A Custom
+	 * W×H in one fixed unit becomes a ratio box so it scales like the presets;
+	 * otherwise the box is reset per device so a Desktop ratio cannot cascade into
+	 * Tablet/Mobile. Twin of customImageBox() (cardDynamicCss.js).
+	 *
+	 * @param mixed  $size   imageSize attribute (width_height shape).
+	 * @param mixed  $aspect imageAspectRatio attribute.
+	 * @param string $device Desktop|Tablet|Mobile.
+	 * @return array{styles:array<string,string>,wrap:array<string,string>}
+	 */
+	public static function custom_image_box( $size, $aspect, $device ) {
+		$none = array(
+			'styles' => array(),
+			'wrap'   => array(),
+		);
+		if ( 'custom' !== $aspect ) {
+			return $none;
+		}
+		$size        = is_array( $size ) ? $size : array();
+		$width       = $size['device'][ $device ]['width'] ?? '';
+		$height      = $size['device'][ $device ]['height'] ?? '';
+		$width_unit  = $size['unit'][ $device ]['width'] ?? 'px';
+		$height_unit = $size['unit'][ $device ]['height'] ?? 'px';
+		if ( is_numeric( $width ) && is_numeric( $height ) && (float) $width > 0 && (float) $height > 0
+			&& $width_unit === $height_unit && in_array( $width_unit, array( 'px', 'em', 'rem' ), true ) ) {
+			return array(
+				'styles' => array(
+					'max-width'    => '100%',
+					'height'       => 'auto',
+					'aspect-ratio' => ( $width + 0 ) . ' / ' . ( $height + 0 ),
+				),
+				'wrap'   => array(
+					'position' => 'absolute',
+					'inset'    => '0',
+				),
+			);
+		}
+		// The untouched default (100% × Auto) inherits the larger device's box.
+		$no_width = ! is_numeric( $width ) || (float) $width <= 0 || ( 100.0 === (float) $width && '%' === $width_unit );
+		if ( ( '' === $height || null === $height ) && $no_width ) {
+			return $none;
+		}
+		return array(
+			'styles' => array(
+				'height'       => ( '' === $height || null === $height ) ? '' : $height . $height_unit,
+				'aspect-ratio' => 'auto',
+			),
+			'wrap'   => array(
+				'position' => 'relative',
+				'inset'    => 'auto',
+			),
+		);
+	}
+
+	/**
 	 * One declaration value, unable to leave its declaration.
 	 *
 	 * Values come from block attributes (colors, units, font families,

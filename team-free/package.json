@@ -1,6 +1,6 @@
 {
   "name": "team-free",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "Block bundle for Smart Team (free).",
   "main": "apps/blocks/index.js",
   "private": true,
@@ -10,8 +10,7 @@
     "check:css-nesting": "node scripts/check-css-nesting.js",
     "build:blocks": "wp-scripts build apps/blocks/index.js --output-path=dist/editor",
     "build:dashboard": "wp-scripts build apps/dashboard/index.js --output-path=dist/dashboard",
-    "build:divi5": "npm --prefix apps/divi-5 run build",
-    "install:divi5": "npm --prefix apps/divi-5 install",
+    "build:divi5": "wp-scripts build --config apps/divi-5/webpack.config.js",
     "start": "wp-scripts start apps/blocks/index.js --output-path=dist/editor",
     "start:dashboard": "wp-scripts start apps/dashboard/index.js --output-path=dist/dashboard",
     "lint": "wp-scripts lint-js apps/",
@@ -30,6 +29,8 @@
     "test:e2e:stop": "wp-env stop"
   },
   "devDependencies": {
+    "@babel/preset-env": "^7.29.7",
+    "@babel/preset-react": "^7.29.7",
     "@playwright/test": "^1.64.1",
     "@wordpress/api-fetch": "^6.0.0",
     "@wordpress/block-editor": "^12.0.0",
@@ -45,6 +46,8 @@
     "@wordpress/prettier-config": "^4.0.0",
     "@wordpress/scripts": "^30.0.0",
     "archiver": "^7.0.1",
+    "babel-loader": "^9.2.1",
+    "copy-webpack-plugin": "^10.2.4",
     "cssnano": "^6.1.2",
     "postcss": "^8.5.32",
     "postcss-nesting": "^13.0.2",

@@ -5,7 +5,8 @@
 
 var sp_team_chart_content_loaded = false;
 var params_for_chart = {}
-var postId = jQuery('.sp-team-org-chart-container').data('id');
+// [data-id] skips the frontend chart the Live Preview injects into the same page.
+var postId = jQuery('.sp-team-org-chart-container[data-id]').data('id');
 var sp_team_chart = {
 	ids: {
 		'tree': 'sp-team-member-tree' + postId,
@@ -46,7 +47,7 @@ var sp_team_chart = {
 
 	handleAddChild: function (addButtonNode) {
 		const parentNode = addButtonNode.closest('li');
-		let appendedNode = parentNode.querySelector('ul');
+		let appendedNode = parentNode.querySelector(':scope > ul');
 
 		if (appendedNode) {
 			appendedNode.appendChild(this.tree_node_element(false));
@@ -56,7 +57,7 @@ var sp_team_chart = {
 			parentNode.appendChild(appendedNode);
 		}
 		this.enableSorting();
-		updateTreeButtons(parentNode);
+		updateTreeButtons();
 		syncTreeData();
 	},
 
@@ -70,7 +71,7 @@ var sp_team_chart = {
 			targetElement.parentNode.insertBefore(newNode, targetElement.nextSibling);
 		}
 		this.enableSorting();
-		updateTreeButtons(targetElement);
+		updateTreeButtons();
 		syncTreeData();
 	},
 
@@ -89,7 +90,7 @@ var sp_team_chart = {
 			nodeElement.remove();
 		}
 
-		updateTreeButtons(parentUl);
+		updateTreeButtons();
 		syncTreeData();
 	},
 
@@ -216,8 +217,7 @@ var sp_team_chart = {
  * current tree, never the one loaded with the page.
  */
 function syncTreeData() {
-	var postId = jQuery('.sp-team-org-chart-container').data('id');
-	var $tree = jQuery('#sp-team-member-tree' + postId);
+	var $tree = jQuery('#' + sp_team_chart.ids.tree);
 	if (!$tree.length) {
 		return;
 	}
@@ -229,7 +229,7 @@ function syncTreeData() {
 }
 
 jQuery(document).on('click', '#publishing-action', syncTreeData);
-jQuery(document).on('change', '.sp-team-org-chart-container select', syncTreeData);
+jQuery(document).on('change', '.sp-team-org-chart-container[data-id] select', syncTreeData);
 
 // Initialize the tree chart when DOM is loaded
 document.addEventListener('DOMContentLoaded', function () {
@@ -258,29 +258,35 @@ function buildTreeData($element) {
 }
 
 /**
- * Function to update the visibility of buttons based on the number of siblings.
+ * Show or hide the add / remove buttons of the editor tree.
+ *
+ * Free builds three levels (the frontend renders no deeper, see
+ * Helper::render_tree_node()), so "add child" is hidden on a third-level node
+ * only — measured per node, never by counting every <ul> on the page (the Live
+ * Preview injects a frontend chart, member cards carry their own social <ul>s).
+ * A row stops offering "add sibling" once it holds SPTP_CHART_MAX_SIBLINGS
+ * nodes, and the only top-level node cannot be removed (that would drop the
+ * tree's root <ul> and leave nothing to add to).
  */
+var SPTP_CHART_MAX_DEPTH = 3;
+var SPTP_CHART_MAX_SIBLINGS = 10;
+
 function updateTreeButtons() {
-	const $treeRoot = jQuery('.sp-team-org-chart-container');
+	var $tree = jQuery('#' + sp_team_chart.ids.tree);
+	if (!$tree.length) {
+		return;
+	}
 
-	// Loop through each <ul> and check button visibility based on the number of <li> elements.
-	$treeRoot.find('ul').each(function () {
-		const $thisUL = jQuery(this);
-		const siblingCount = $thisUL.children('li').length;
+	$tree.find('li').each(function () {
+		var $li = jQuery(this);
+		var $node = $li.children('.sp-team-member-tree-node');
+		var $row = $li.parent('ul');
+		var depth = $li.parentsUntil($tree, 'ul').length;
+		var siblings = $row.children('li').length;
+		var isRoot = 1 === depth;
 
-		// Sibling no more than 2.
-		if ( siblingCount >= 10 ) {
-			$thisUL.find('.add_bro_right, .add_bro_left').hide();
-			$treeRoot.find('.add_child_button, .add_bro_right, .add_bro_left').hide();
-		} else {
-			$thisUL.find('.add_bro_right, .add_bro_left').show();
-		}
-
-		// Parent no more than 5.
-		if ( $treeRoot.find('ul').length >= 3 ) {
-			$thisUL.find('.add_child_button').hide();
-		} else {
-			$thisUL.find('.add_child_button').show();
-		}
+		$node.children('.add_child_button').toggle(depth < SPTP_CHART_MAX_DEPTH);
+		$node.children('.add_bro_right, .add_bro_left').toggle(siblings < SPTP_CHART_MAX_SIBLINGS);
+		$node.children('.remove_tree_node').toggle(!(isRoot && 1 === siblings));
 	});
 }

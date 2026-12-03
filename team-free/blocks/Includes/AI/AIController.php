@@ -47,6 +47,15 @@ class AIController {
 	 * @return array|\WP_Error Mode-tagged result array, or WP_Error whose data carries provider, label and reason.
 	 */
 	public static function generate_block_config( string $prompt, string $block_name = 'sptp/grid', array $existing_attributes = array(), bool $allow_patterns = true, string $provider = '', string $model = '' ) {
+		// A refine-only block (the List) is adjusted, never built: no settings to
+		// refine means there is nothing to answer, and a pattern would replace it.
+		if ( AICatalogBuilder::is_refine_only( $block_name ) ) {
+			if ( empty( $existing_attributes ) ) {
+				return new \WP_Error( 'sptp_ai_refine_only', __( 'This block can only be refined with AI. Add it to the page first, then use Refine with AI.', 'team-free' ), array( 'status' => 400 ) );
+			}
+			$allow_patterns = false;
+		}
+
 		$gateway = GatewayResolver::resolve( $provider, $model );
 		if ( is_wp_error( $gateway ) ) {
 			// A missing key is this provider's problem; AI being off is everyone's.

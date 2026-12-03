@@ -5,7 +5,7 @@
  * Shared by every layout block: shown in the canvas in place of the preview +
  * inspector while the block's `cardDesign` attribute is empty (the
  * fresh-insert state). The block supplies its own design catalogue (`items`,
- * [{ value, icon }]) and an `onPick(design)` that applies the design — for
+ * [{ value, name, icon }]) and an `onPick(design)` that applies the design — for
  * the grid that's applyCardDesign() from grid/cardDesign.js, and future
  * blocks (carousel, list, …) pass their own equivalent. "Use a pattern" calls
  * `onUsePattern` (the block opens the Ready Patterns library on its own
@@ -32,9 +32,10 @@ const CardDesignPicker = ({
 	onUsePattern,
 	onBuildWithAI,
 }) => {
-	// Numbered by position so the overlay presets continue the card sequence
-	// (Grid: overlay-1 → "Card 12") instead of showing their slug.
-	const designLabel = (index) => `${__('Card', 'team-free')} ${index + 1}`;
+	// The design's `name` (Pro's names), else numbered by position so an
+	// unnamed catalogue never shows its slug. Pro tiles show their name too
+	// (wp-carousel-free's tooltip); the crown chip marks them as Pro.
+	const designLabel = (name, index) => name || `${__('Card', 'team-free')} ${index + 1}`;
 
 	return (
 		<div className="sp-smart-team-before-start">
@@ -51,20 +52,12 @@ const CardDesignPicker = ({
 				</p>
 			</div>
 			<div className="sp-smart-team-before-start__designs">
-				{items.map(({ value, icon, pro }, index) => (
-					<Tooltip
-						key={value}
-						text={
-							pro
-								? __('Available in Smart Team Pro', 'team-free')
-								: designLabel(index)
-						}
-						placement="top"
-					>
+				{items.map(({ value, name, icon, pro }, index) => (
+					<Tooltip key={value} text={designLabel(name, index)} placement="top">
 						<button
 							type="button"
 							className={`sp-smart-team-before-start__design${pro ? ' is-pro' : ''}`}
-							aria-label={designLabel(index)}
+							aria-label={designLabel(name, index)}
 							aria-disabled={pro ? 'true' : undefined}
 							onClick={() => {
 								// A Pro design is display-only (wp-carousel-free's
@@ -97,7 +90,7 @@ const CardDesignPicker = ({
 						className="sp-smart-team-before-start__ai"
 						onClick={onBuildWithAI}
 					>
-						<BrandMarkIcon size={18} color="#6D4FD8" />
+						<BrandMarkIcon size={18} color="currentColor" />
 						{__('Build with AI', 'team-free')}
 					</button>
 				) : (

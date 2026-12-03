@@ -35,7 +35,7 @@ class DashboardHelper {
 	 *
 	 * @var array<int, string>
 	 */
-	const PARENT_BLOCKS = array( 'sptp/carousel', 'sptp/carousel-3d', 'sptp/grid' );
+	const PARENT_BLOCKS = array( 'sptp/carousel', 'sptp/carousel-3d', 'sptp/grid', 'sptp/alternating-grid', 'sptp/thumbnails-slider', 'sptp/team-list', 'sptp/spotlight' );
 
 	/**
 	 * Add-on blocks that need a parent block to host them.

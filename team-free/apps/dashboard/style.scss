@@ -3436,181 +3436,46 @@ input[type='text'].sptp-saved-template-search {
 	}
 }
 
-/* ---------- Our Plugins page: more free plugins (Figma 839:70839) ---------- */
+/* ---------- Our Plugins page: more free plugins ----------
+   Core's own `.plugin-card` markup, laid out by wp-admin's list-tables.css (icon gutter, pinned actions, card
+   bottom row) — the same cards Real Testimonials Free shows. Only its small overrides live here: the list is a
+   wrapping flex row (core gives that to `.plugin-install-php #the-list`, an id we do not reuse so core's
+   updates.js never binds to it) and stays two cards a row past 1600px. */
 .sptp-our-plugins {
-	display: flex;
-	flex-direction: column;
-	gap: 28px;
-
-	&__title {
-		margin: 0;
-		font-size: 24px;
-		font-weight: 500;
-		line-height: 1.4;
-		text-align: left;
+	.sptp-our-plugins__title {
+		margin: 0 0 18px;
+		font-size: 22px;
+		font-weight: 600;
+		line-height: 1.2;
 		color: $sptp-title-dark;
 	}
 
-	&__grid {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 24px;
+	.sptp-our-plugins__list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 16px;
+	}
 
-		@media (max-width: 1100px) {
-			grid-template-columns: 1fr;
-		}
+	.plugin-card {
+		margin: 0;
+	}
+
+	.plugin-card-top .name.column-name a,
+	.plugin-action-buttons a {
+		text-decoration: none;
+	}
+
+	.sptp-plugin-action__error {
+		display: block;
+		margin-top: 4px;
+		font-size: 12px;
+		color: #d63638;
 	}
 }
 
-.sptp-plugin-card--install {
-	display: flex;
-	flex-direction: column;
-	background: #fff;
-	border: 1px solid $sptp-border;
-	border-radius: 6px;
-	overflow: hidden;
-
-	.sptp-plugin-card__top {
-		display: grid;
-		grid-template-columns: 128px minmax(0, 1fr) auto;
-		gap: 20px;
-		padding: 20px;
-		flex: 1;
-
-		@media (max-width: 600px) {
-			grid-template-columns: 64px minmax(0, 1fr);
-		}
-	}
-
-	.sptp-plugin-card__icon {
-		width: 128px;
-		height: 128px;
-		border-radius: 6px;
-		object-fit: cover;
-
-		@media (max-width: 600px) {
-			width: 64px;
-			height: 64px;
-		}
-	}
-
-	.sptp-plugin-card__name {
-		margin: 0 0 8px;
-		font-size: 18px;
-		font-weight: 600;
-		line-height: 1.4;
-
-		a {
-			color: $sptp-blue;
-			text-decoration: none;
-
-			&:hover {
-				text-decoration: underline;
-			}
-		}
-	}
-
-	.sptp-plugin-card__desc {
-		margin: 0;
-		font-size: 13px;
-		line-height: 1.5;
-		color: $sptp-text-soft;
-	}
-
-	.sptp-plugin-card__actions {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-end;
-		gap: 8px;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-
-		@media (max-width: 600px) {
-			grid-column: 1 / -1;
-			flex-direction: row;
-			align-items: center;
-		}
-	}
-
-	.sptp-plugin-action {
-		display: inline-block;
-		padding: 0 10px;
-		min-height: 30px;
-		line-height: 28px;
-		font-size: 13px;
-		border: 1px solid $sptp-blue;
-		border-radius: 3px;
-		background: #f6f7f7;
-		color: $sptp-blue;
-		text-decoration: none;
-		white-space: nowrap;
-
-		&:hover {
-			background: #f0f0f1;
-			border-color: #0a4b78;
-			color: #0a4b78;
-		}
-
-		&--primary {
-			background: $sptp-blue;
-			color: #fff;
-
-			&:hover {
-				background: #135e96;
-				border-color: #135e96;
-				color: #fff;
-			}
-		}
-
-		&--active {
-			border-color: #dcdcde;
-			background: #f6f7f7;
-			color: #a7aaad;
-			cursor: default;
-		}
-	}
-
-	.sptp-plugin-card__details {
-		font-size: 13px;
-		color: $sptp-blue;
-		text-decoration: none;
-
-		&:hover {
-			text-decoration: underline;
-		}
-	}
-
-	.sptp-plugin-card__bottom {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 10px 20px;
-		padding: 12px 20px;
-		background: #f6f7f7;
-		border-top: 1px solid $sptp-border;
-		font-size: 13px;
-		color: $sptp-text-soft;
-	}
-
-	.sptp-plugin-card__rating {
-		display: flex;
-		align-items: center;
-		gap: 4px;
-	}
-
-	.sptp-plugin-stars {
-		display: inline-flex;
-
-		.dashicons {
-			width: 20px;
-			height: 20px;
-			font-size: 20px;
-			color: #dba617;
-		}
-	}
-
-	.sptp-plugin-card__meta--end {
-		text-align: right;
+@media screen and (min-width: 1600px) {
+	.sptp-our-plugins .plugin-card {
+		width: calc(50% - 8px);
 	}
 }
 

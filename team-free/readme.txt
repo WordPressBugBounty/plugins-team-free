@@ -1,273 +1,370 @@
-=== Responsive Team Members Showcase, Team Grid, Team Slider, and Staff List - Smart Team (formerly WP Team) ===
+=== Smart Team – Team Members Showcase, Team Grid, Team Slider, and Staff List ===
 Contributors: shapedplugin, shamimmiashuhagh, rubel_miah, khalilu
 Tags: team, team members, team grid, team showcase, team slider
 Requires at least: 6.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.0.0
+Stable tag: 4.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Show your team with blocks or shortcodes in Grid, Carousel, List, Isotope filter, and Org Chart layouts. Responsive, no code needed.
+Show your team in a responsive grid, carousel, or list with blocks or the classic shortcode. Start from a Ready Pattern or build it with AI.
 
 == Description ==
 
-[youtube https://www.youtube.com/embed/videoseries?list=PLoUb-7uG-5jPvyBSiv3x5HNvGQ3hx08RU]
+[__Smart Team__](https://getwpteam.com/) (formerly WP Team) helps you introduce the people behind your business. Build team sections visually with the Grid, Carousel, and List blocks, or use the classic shortcode generator with its Carousel, Grid, List, Isotope filter, and Organization Chart layouts. Start from a Ready Pattern, describe the layout to AI, or design every detail yourself — no coding needed.
 
-[__Live Demo__](https://getwpteam.com/wp-team-lite-version-demo/) | [__Documentation__](https://docs.getwpteam.com/guide/introduction) | [__Support__](https://shapedplugin.com/create-new-ticket/)
+[youtube https://www.youtube.com/watch?v=VUC0g-qfQlA]
 
-**Smart Team** is a WordPress team showcase plugin for creating and managing team member displays. Build team sections visually with the Smart Team Grid and Carousel blocks in the block editor, or use the classic shortcode generator with 5 layouts: Carousel, Grid, List, Isotope filter, and Organization Chart. The main purpose is to display team or staff members, but it can also be used for other content that requires an image and text.
+[Live Demo](https://getwpteam.com/wp-team-lite-version-demo/) | [Documentation](https://docs.getwpteam.com/guide/introduction) | [Support](https://shapedplugin.com/create-new-ticket/) | [Upgrade to Pro](https://getwpteam.com/pricing/)
 
-Version 4.0 adds a new block editor experience, a redesigned admin dashboard with a setup wizard, Ready Patterns, an AI Team Builder that works with your own API key, Saved Templates for page builders, and Department and Designation taxonomies to organize your team.
+### What Does Smart Team Mainly Do?
 
-= Why use Smart Team? =
+* Shows your team members in responsive Grid, Carousel, and List blocks
+* Inserts ready-made team designs in one click with Ready Patterns
+* Builds and refines team layouts with AI, using your own API key
+* Keeps the classic shortcode generator, with five layouts including Isotope filter and Organization Chart
+* Saves any team layout as a template you can reuse in Elementor, Divi, Bricks, and other page builders
 
-Displaying your team members helps visitors connect with the people behind your organization. Smart Team allows you to create team member pages without coding knowledge. The plugin provides an intuitive interface for building team displays.
+### Who Is Smart Team For?
 
+* **Businesses and startups**: staff, departments, and leadership teams
+* **Agencies and freelancers**: your creative team and collaborators
+* **Schools and universities**: teachers, faculty, and staff
+* **Medical, legal, and corporate sites**: doctors, lawyers, and executives
+* **Non-profits and communities**: volunteers, board members, and organizers
+* **Events and conferences**: speakers, mentors, and trainers
 
-= Who is Smart Team perfect for? =
+### Key Features List
 
-* **Business Owners & Startups** – Showcase your staff, departments, and leadership team.
-* **Agencies & Freelancers** – Present your creative team or collaborators.
-* **Educational Institutions** – Display teachers, professors, faculty, or students.
-* **Medical & Corporate Websites** – Highlight doctors, lawyers, executives, and professionals.
-* **Non-profits & Organizations** – Introduce volunteers, board members, or community leaders.
-* **Event & Conference Websites** – Showcase speakers, mentors, or trainers.
-* **Online Communities & Clubs** – Present members, admins, or contributors.
+**Display Your Team with Three Free Blocks**
+Three fully responsive layout blocks, each styled from the block editor sidebar.
 
-= Available Input Fields =
+* **Grid**: a clean team grid with columns and gaps you can set for desktop, tablet, and mobile.
+* **Carousel**: a smooth, touch-friendly team slider with autoplay, speed, loop, navigation arrows, and pagination.
+* **List**: one member per row in three list styles, with the photo on the left or right.
 
-* Member name
-* Designation (taxonomy)
-* Department (taxonomy)
-* Photo/Image
-* Short bio
-* Full description
-* Social links (Facebook, X, LinkedIn...)
-* Skills with percentage bars (up to 3 per member)
+Switch a Grid, Carousel, or List block to another layout in one click, without rebuilding your team section. Need more layouts? [Smart Team Pro](https://getwpteam.com/) adds the 3D Carousel, Alternating Grid, Thumbnails Slider, and Spotlight blocks.
 
->You can show/hide and customize every field.
+**Member Blocks for Full Control**
+Place each part of a member profile exactly where you want it with the Member Name, Designation, Image, Bio, Description, Skills, and Social Profile blocks. The Ajax Pagination block loads more members without reloading the page.
 
+**One-Click Ready Patterns**
+Browse a library of pre-built team designs, preview any of them, and insert a free pattern in one click. Then adjust it to match your site. Pro patterns are clearly marked.
 
-= Available Layouts =
+**Build and Refine Team Layouts with AI**
+Describe the team section you want, for example "a four-column grid with round photos", and the AI picks a matching pattern or builds the block for you. You can also refine an existing Grid, Carousel or List block by describing what should change. The AI Team Builder works with OpenAI, Anthropic, Google Gemini, and Groq using your own API key, or with an AI provider already connected in WordPress. It is optional and sends nothing until you add a key.
 
-**Blocks (block editor)**
+**Member Profiles with Skills and Social Links**
+Add each member's name, photo, short bio, full description, social profiles, and up to three skills with percentage bars. Show or hide any field on the card.
 
-* Grid
-* Carousel
+**Organize Teams by Department and Designation**
+Group members with the Department and Designation taxonomies, then show only the members you need with Any, All, or None rules and an AND/OR relation.
 
-**Shortcode generator**
+**Member Detail Page**
+Give every member a detail page. Use the classic single page template, or design the page with blocks in the Site Editor on block themes. Classic themes can show the block layout too.
 
-* Carousel
-* Grid
-* List
-* Isotope filter
-* Organization Chart
+**Card Designs and Styling**
+Choose from three card designs and three list designs, then set colors, typography, borders, spacing, image size, and image zoom effects. Pick from twelve navigation arrow styles and Dots or Numbers pagination for the carousel.
 
+**Reusable Saved Templates**
+Design a team layout once, save it as a template, and reuse it anywhere with the `[sptp_saved_template id="xxx"]` shortcode or your page builder's Smart Team module.
 
-= Block Editor Features =
+**Classic Shortcode Generator Included**
+Prefer shortcodes? The classic Manage Teams generator and the `[wpteam id="xxx"]` shortcode are still included, together with the classic Smart Team block and the Elementor widget. Updating to version 4 does not change any of your existing teams.
 
-* Smart Team Grid and Carousel blocks – build team sections visually, no shortcode needed.
-* Member blocks: Name, Designation, Image, Bio, Description, Skills, and Social Profile.
-* Ajax Pagination block for the Grid that loads more members without a page reload.
-* Transform a Grid block into a Carousel block and back in one click.
-* Ready Patterns library of pre-built team layouts; free patterns insert in one click, Pro patterns are marked.
-* AI Team Builder – create a team layout from a prompt with your own OpenAI, Anthropic, Gemini, or Groq API key.
-* Block template for the member single page, on block and classic themes.
-* Saved Templates with the [sptp_saved_template] shortcode, to design once and reuse anywhere.
+* Five layouts: Carousel, Grid, List, Isotope filter, and Organization Chart
+* Member styles: Bottom, Top, Left, Right, and Caption, plus a card style
+* Fifteen carousel options and pagination for the Grid, List, and Isotope layouts
+* Filter members by Department and Designation, or exclude members
+* Column, color, border, image, and detail page controls for every team
 
-= Dashboard & Admin Features =
+**Track Team Showcase Placements**
+See every page, post, template, and widget area where a team is shown, all in one list in the dashboard, so you always know what changes when you edit one.
 
-* Redesigned admin dashboard with Dashboard, Blocks, Modules, Saved Templates, Single Page, and Settings pages.
-* Setup wizard that gets your first team showcase ready in minutes.
-* Team Showcase Placements report – see every page, post, template, and widget area that shows a team.
-* Turn each Smart Team block on or off from the Blocks page.
-* Modules: White Label, Preloader, Member Social Profiles, Member Skills, and AI Team Builder – turn on only what you need.
-* Department and Designation taxonomies to organize, group, and filter large teams.
-* Export and import teams, members, departments, and designations (JSON).
+**Quick Setup Wizard and Dashboard**
+A setup wizard gets your first team ready in minutes. The dashboard keeps blocks, modules, settings, custom CSS and JS, and the Lite vs Pro comparison in one place. Turn off any block or module you don't use.
 
-= Key Features List =
+**Rename Labels to Fit Your Site**
+Call your members "Staff", "Doctors", or "Speakers". The White Label module lets you rename Member, Team, Department, and Designation throughout the admin.
 
-* Fully responsive and mobile-ready.
-* Create unlimited teams and members.
-* 5 shortcode layouts (Carousel, Grid, List, Isotope filter, and Organization Chart).
-* Shortcode Generator.
-* Filter shortcode members by Department and Designation, with term relation and operator controls.
-* Pagination for the Grid, List, and Isotope layouts.
-* Member styles: Bottom, Top, Left, Right, and Caption, plus a Make it Card Style option.
-* Skill bars on member cards and the single page.
-* Multiple team shortcodes on one page.
-* Settings panel - no coding required!
-* Control columns in different devices.
-* Control the total members to display.
-* Display random order members.
-* Margin or space between members.
-* Member border, radius, and background color.
-* Show/hide every element of a member.
-* Social icon position, margin, and shapes.
-* Choose the image size from the available crop sizes.
-* Photo/Image border and background color.
-* Image zoom in/out effect.
-* Detail page link (on/off).
-* Detail page fields control.
-* Unlimited color & styling.
-* Order & order by.
-* 15 Team carousel slider options.
-* Translation & RTL Ready.
-* Multisite supported.
-* Custom CSS options.
-* Compatible with any theme.
-* Page builder modules for Elementor, Divi (4 and 5), WPBakery, Beaver Builder, Oxygen and Bricks — each displays a Saved Template; switch each one on or off under Settings → Integrations.
-* Opt-in diagnostic data sharing (see External services).
+**Lightweight and Fast Loading**
+Lazy loading delays off-screen member photos, caching speeds up repeat views, and you can turn off Google Fonts or stop classic shortcode teams from loading Swiper and Font Awesome if your theme already includes them.
 
-The Pro version of [__Smart Team__](https://getwpteam.com/) provides extra layouts, more styling controls, and extended customization options for building team member showcases with added flexibility.
+**Transfer Teams Across Sites**
+Move your teams, members, departments, and designations between sites with a JSON export file.
 
-= Documentation =
+**Translation and RTL Ready**
+Smart Team is translation ready, RTL ready, and works with multilingual plugins such as WPML and Polylang.
 
-If you have any questions about working with Smart Team, you can take a look at the online [__documentation__](https://docs.getwpteam.com/guide/introduction).
+### Smart Team Pro Features
 
-= For Support and Bug Reporting =
-If you encounter an issue or find any bugs, post it in the [support](https://shapedplugin.com/create-new-ticket/). You can also get support via [WordPress.org](https://wordpress.org/support/plugin/team-free/).
+Smart Team Pro builds on everything in the free version and gives you complete control over how your team looks and behaves.
 
-= Author =
-Designed and Developed by [__ShapedPlugin, LLC__](https://shapedplugin.com/)
+**More Blocks and Layouts**
+[Smart Team Pro](https://getwpteam.com/) adds four more layout blocks and many more styles.
 
-= Source Code =
-The block editor scripts in `dist/editor/`, the admin dashboard script in `dist/dashboard/` and the Divi 5 module script in `dist/divi5/` are compiled. Their human-readable source is included in the plugin's `apps/` folder (`apps/blocks/`, `apps/dashboard/` and `apps/divi-5/`). To rebuild them, run `npm install` and `npm run install:divi5`, then `npm run build` from the plugin folder (uses `@wordpress/scripts`, plus webpack for the Divi 5 module; see `package.json` and `apps/divi-5/package.json`).
+* **3D Carousel**: members shown with depth and motion, in 3D and Panorama styles
+* **Alternating Grid**, **Thumbnails Slider**, and **Spotlight** blocks
+* Sixteen card designs, including five overlay designs and a Flip Card
+* Polaroid and Staggered grid styles; Center, Ticker, and Multi-Row carousel styles
+* Fade and Spring slide effects, vertical carousels, and seven pagination styles
+* Zig Zag orientation for the List block
 
-Third-party libraries bundled with the plugin: Swiper 12.2.0 (MIT, https://swiperjs.com) in `src/Frontend/js/swiper.min.js` with its source in `swiper.js`, and Isotope 3.0.6 (GPLv3, https://isotope.metafizzy.co) in `src/Frontend/js/isotope.pkgd.min.js` with its source in `isotope.pkgd.js`. Both load from the plugin folder; no CDN is used.
+**Member Details Popup and Clickable Cards**
+Open a member's full details in a popup, and make the name, the image, or the whole card clickable.
+
+**Advanced Image and Hover Effects**
+Eleven image hover effects, every image masking shape, image flip, image filters, special tags, and card hover effects with hover content.
+
+**Ajax Search and Live Filter**
+Let visitors find the right person fast with Ajax member search and a live frontend filter. Show members by Location, Language, or Gender, or pick specific members.
+
+**Richer Member Profiles**
+Unlimited custom fields, additional information, resume, Hire Me button, video, and photo gallery for each member, plus drag-and-drop sorting of card elements.
+
+**Motion Effects and SEO Schema**
+Add scroll motion effects to your team sections, and Person schema markup that helps search engines understand your team pages.
+
+**Full White Label Branding**
+Replace the plugin name and logos in the admin with your own, along with every label.
+
+### Upgrade to Smart Team Pro
+
+If your team is a reason people choose you, Smart Team Pro gives you the layouts, effects, and search tools to present them at their best.
+
+[Get Smart Team Pro](https://getwpteam.com/pricing/)
+
+### Fully Compatible with Page Builders & Themes
+
+Smart Team works with your existing setup:
+
+* **Block Editor**: native Grid, Carousel, and List blocks
+* **Page Builders**: Elementor, Divi 4 and Divi 5, WPBakery, Beaver Builder, Oxygen, and Bricks, through Saved Templates
+* **WordPress Themes**: any theme built to WordPress coding standards, block or classic
+* **Multilingual Plugins**: WPML, Polylang, and more. You can [translate](https://translate.wordpress.org/projects/wp-plugins/team-free) Smart Team on translate.wordpress.org.
+* **WordPress Multisite** networks
+
+### Documentation & Support
+
+Smart Team is beginner-friendly and well documented, and our support team is here whenever you need help.
+
+👉 Read the Smart Team [Documentation](https://docs.getwpteam.com/guide/introduction)
+
+👉 Need help? [Contact our support team](https://shapedplugin.com/create-new-ticket/) or post in the [support forum](https://wordpress.org/support/plugin/team-free/)
+
+👉 Learn more about Smart Team at [https://getwpteam.com/](https://getwpteam.com/)
+
+### Author
+
+**[Smart Team](https://getwpteam.com/)** is developed by **[ShapedPlugin LLC](https://shapedplugin.com/)**, a team with over a decade of experience in building WordPress plugins, focused on quality, performance, and ongoing improvements.
+
+### Source Code
+
+The compiled scripts in `dist/` are built from the readable source in the plugin's `apps/` folder. To rebuild them, run `npm install` and `npm run build`. Bundled libraries, loaded from the plugin folder (no CDN): Swiper 12.2.0 (MIT) and Isotope 3.0.6 (GPLv3), each with its unminified source in `src/Frontend/js/` and `src/Frontend/css/`.
+
+### 🔥 WHAT'S NEXT
+
+If you like Smart Team, consider checking out our other WordPress plugins:
+
+**[Logo Carousel](https://wordpress.org/plugins/logo-carousel-free/)** – Show client, partner, and sponsor logos in responsive carousels and grids
+
+**[Real Testimonials](https://wordpress.org/plugins/testimonial-free/)** – Collect and showcase customer reviews and testimonials to build trust and boost conversions
+
+**[WP Carousel](https://wordpress.org/plugins/wp-carousel-free/)** – Create responsive carousels and sliders for images, posts, and other content
+
+**[Easy Accordion](https://wordpress.org/plugins/easy-accordion-free/)** – Build responsive accordions and FAQ sections that keep long content tidy and easy to scan
+
+**[Smart Tabs](https://wordpress.org/plugins/wp-expand-tabs-free/)** – Organize content into clean, responsive tabs and add custom WooCommerce product tabs
+
+**[Location Weather](https://wordpress.org/plugins/location-weather/)** – Display real-time weather for any location with customizable layouts
+
+**[Smart Post](https://wordpress.org/plugins/post-carousel/)** – Post grid and Gutenberg page builder blocks for blogs, magazines, and news sites
+
+**[Reno Product Gallery](https://wordpress.org/plugins/gallery-slider-for-woocommerce/)** – Responsive WooCommerce product galleries that put your product images front and center
+
+**[Smart Swatches](https://wordpress.org/plugins/smart-swatches/)** – Replace WooCommerce variation dropdowns with color, image, and label swatches
+
+**[Product Slider (Smart Store)](https://wordpress.org/plugins/woo-product-slider/)** – Modern WooCommerce product sliders and layouts that boost product visibility and sales
+
+**[Reno Product Category](https://wordpress.org/plugins/woo-category-slider-grid/)** – Display WooCommerce product categories in stylish grids or sliders
 
 == External services ==
 
-This plugin does not track visitors. Apart from the opt-in diagnostic data described below, it connects to the services below only when you use the related feature.
+Smart Team does not track visitors. Apart from the opt-in diagnostic report, it contacts the services below only when you use the related feature.
 
-**Smart Team diagnostic data** (ShapedPlugin) – optional; sent only after an administrator agrees.
-Nothing is sent unless an administrator agrees to it: by clicking Accept & Close on the admin notice, by finishing the setup wizard with the diagnostic data box ticked (it starts ticked; untick it to decline), or by turning on Smart Team → Settings → Advanced Controls → Contribute to Smart Team. After that, your site's server sends a report to ShapedPlugin's collector (api.shapedplugin.com) once when you agree and then once a week. The report contains the site administrator's email address and first and last name (as set on their profile), the site URL and language, the active theme's name, the WordPress, PHP, Smart Team and Smart Team database versions, the name and version of each active plugin, and the names of the Smart Team blocks the site uses. No team member content, post content or visitor data is sent, and nothing is sent from local or private-network sites. Turn Contribute to Smart Team off to stop it; deactivating or deleting the plugin also stops the weekly report.
-Terms of service: https://shapedplugin.com/terms/ · Privacy policy: https://shapedplugin.com/privacy-policy/
+**Smart Team diagnostic data** (ShapedPlugin) – optional, off until an administrator agrees (admin notice, setup wizard, or Settings → Advanced Controls → Contribute to Smart Team). Once on agreement and then weekly, the site sends api.shapedplugin.com the administrator's name and email, the site URL and language, the theme, WordPress, PHP and plugin versions, the active plugins, and the Smart Team blocks in use. No member, post, or visitor data, and nothing from local sites. Turn it off in the same setting at any time.
+Terms: https://shapedplugin.com/terms/ · Privacy: https://shapedplugin.com/privacy-policy/
 
-**Smart Team Ready Patterns library** (ShapedPlugin) – lists and inserts pre-built team layouts in the block editor.
-When you open the Patterns Library in the block editor, or when the AI Team Builder (see AI providers below) looks for a matching free pattern, your site's server requests the pattern list from ShapedPlugin's pattern server (demo.getwpteam.com/wp-json/wp-team-pro/v1/pattern-list, cached for 24 hours), and requests a pattern's block markup when you insert a free pattern. These requests send your site's URL and WordPress version (in the standard WordPress user agent) and, for an insert, the pattern ID; the server counts inserts per pattern to rank patterns by popularity. Your browser also loads the pattern thumbnails and live previews from the same server, which sends your IP address and browser information. No request is made until you open the library or generate with the AI Team Builder, and it can be turned off with the `sptp_ready_patterns_enabled` filter.
-Terms of service: https://shapedplugin.com/terms/ · Privacy policy: https://shapedplugin.com/privacy-policy/
+**Smart Team Ready Patterns library** (ShapedPlugin) – when you open the Patterns Library or use the AI Team Builder, the site loads the pattern list and inserted patterns from demo.getwpteam.com (sending the site URL, WordPress version, and pattern ID), and your browser loads the previews (sending your IP address).
+Terms: https://shapedplugin.com/terms/ · Privacy: https://shapedplugin.com/privacy-policy/
 
-**Google Fonts** – loads web fonts chosen in a Smart Team block's typography settings.
-When a page contains a block that uses a Google font, the visitor's browser requests the font stylesheet from fonts.googleapis.com (and font files from fonts.gstatic.com). This sends the visitor's IP address and browser information to Google. On the frontend, no request is made if no Google font is selected or when Google Fonts is turned off under Settings → Performance.
-Terms of service: https://developers.google.com/terms · Privacy policy: https://policies.google.com/privacy
+**Google Fonts** – when a block uses a Google font, the visitor's browser loads it from fonts.googleapis.com and fonts.gstatic.com (sending their IP address). The editor also loads the selected font from fonts.googleapis.com to preview it. You can turn off Google Fonts on the frontend under Settings → Performance.
+Terms: https://developers.google.com/terms · Privacy: https://policies.google.com/privacy
 
-**Google Fonts Developer API** – lists the available fonts in the block editor.
-When you open a Smart Team block's Typography settings in the block editor, your browser requests the list of available fonts from www.googleapis.com/webfonts/v1/webfonts. This sends your IP address, browser information and the plugin's API key to Google; no site content is sent. The editor also loads the selected font's stylesheet from fonts.googleapis.com to preview it.
-Terms of service: https://developers.google.com/terms · Privacy policy: https://policies.google.com/privacy
+**Google Fonts Developer API** – when you open a block's Typography settings in the editor, your browser loads the font list from www.googleapis.com (sending your IP address).
+Terms: https://developers.google.com/terms · Privacy: https://policies.google.com/privacy
 
-**Pravatar** – sample member photos in the block editor.
-When your site has no team members yet, the Grid and Carousel blocks preview with sample members so you can judge the card designs; your browser loads their photos from i.pravatar.cc, which sends your IP address and browser information. This happens only in the block editor and only while no member exists — never on the frontend.
-Terms of service and privacy: https://pravatar.cc/
+**Pravatar** – while your site has no members yet, the editor previews sample members with photos from i.pravatar.cc (sending your IP address). Never on the frontend.
+Terms and privacy: https://pravatar.cc/
 
-**AI providers: OpenAI, Anthropic, Google Gemini, Groq** – the AI Team Builder ("Build with AI" in the block editor).
-Nothing is sent until an administrator adds their own API key for a provider under Smart Team → Settings → AI Configuration (or connects one in WordPress's own Settings → Connectors). Your site's server then contacts the provider: (1) to check a key against the provider's model list when it is saved, and again when an administrator opens AI Configuration and the last check is more than 12 hours old; (2) when a WordPress Connector is set up, to read that connector's available models when an administrator opens AI Configuration (cached for up to 12 hours); (3) when a user clicks Generate, sending your prompt, a description of the Grid/Carousel settings the AI may choose, the current values of those settings when refining an existing block, and the names, tags, use cases and short descriptions of matching free Ready Patterns. The API key travels in a request header. No team member content, post content or visitor data is sent. Keys are stored encrypted; administrators only ever see a masked form (first and last four characters), and the block editor never receives any part of a key. Nothing is sent when the module is turned off (Smart Team → Modules → Create Team with AI) or when the site has turned AI features off.
-OpenAI (api.openai.com) – Terms of use: https://openai.com/policies/terms-of-use/ · Privacy policy: https://openai.com/policies/privacy-policy/
-Anthropic (api.anthropic.com) – Terms of service: https://www.anthropic.com/legal/commercial-terms · Privacy policy: https://www.anthropic.com/legal/privacy
-Google Gemini (generativelanguage.googleapis.com) – Terms of service: https://ai.google.dev/gemini-api/terms · Privacy policy: https://policies.google.com/privacy
-Groq (api.groq.com) – Terms of service: https://groq.com/terms-of-use/ · Privacy policy: https://groq.com/privacy-policy/
+**AI providers (OpenAI, Anthropic, Google Gemini, Groq)** – used by the AI Team Builder. Nothing is sent until an administrator adds their own API key under Settings → AI Configuration, or connects a provider in WordPress. The site then contacts the provider (api.openai.com, api.anthropic.com, generativelanguage.googleapis.com, or api.groq.com) to check the key when it is saved or when AI Configuration is opened more than 12 hours after the last check, to list a connected provider's models, and when a user clicks Generate. It sends the prompt and the block settings to change, with the key in a request header; never member or visitor data. Keys are stored encrypted.
+OpenAI: https://openai.com/policies/terms-of-use/ · https://openai.com/policies/privacy-policy/
+Anthropic: https://www.anthropic.com/legal/commercial-terms · https://www.anthropic.com/legal/privacy
+Google Gemini: https://ai.google.dev/gemini-api/terms · https://policies.google.com/privacy
+Groq: https://groq.com/terms-of-use/ · https://groq.com/privacy-policy/
 
-**WordPress.org plugin directory** – shows ShapedPlugin's other free plugins on the Our Plugins tab of the plugin's admin dashboard.
-When an administrator opens the Our Plugins tab, your site's server asks the WordPress.org plugin directory (api.wordpress.org) for the details of those plugins (cached for 24 hours), and your browser loads their icons from WordPress.org. This sends the standard WordPress request (your site's URL and WordPress version) and your IP address and browser information for the icons. Nothing is installed unless you click Install Now, which uses WordPress's own installer.
+**WordPress.org** – the dashboard's Our Plugins tab and changelog drawer load plugin details from api.wordpress.org (sending the site URL and WordPress version), and your browser loads their icons from WordPress.org (sending your IP address).
+Terms: https://wordpress.org/about/terms-of-service/ · Privacy: https://wordpress.org/about/privacy/
 
-The version badge in the dashboard header also opens a changelog drawer. When an administrator opens it, your site's server requests this plugin's page data from api.wordpress.org (cached for 24 hours) to show the release notes. This sends the standard WordPress request (your site's URL and WordPress version).
-Terms of service: https://wordpress.org/about/terms-of-service/ · Privacy policy: https://wordpress.org/about/privacy/
-
-**YouTube** – shows the Getting Started tutorial video in the plugin's admin dashboard.
-The Getting Started page (admin only) offers a YouTube tutorial video; the embedded player from youtube.com is loaded only after you click play, sending your IP address and browser information to YouTube.
-Terms of service: https://www.youtube.com/t/terms · Privacy policy: https://policies.google.com/privacy
-
-
-
-== Frequently Asked Questions ==
-
-=Is Smart Team free?=
-Yes! Smart Team is free.
-
-=How can I showcase team members?=
-After activating the plugin, you will see “Smart Team” in the WordPress admin dashboard. First, go to “Add New Member” and add as many members as you want. Then use either method below.
-
-**With blocks:** open a page or post in the block editor, add the Smart Team Grid or Carousel block (or insert a Ready Pattern), and style it in the block sidebar.
-
-**With the shortcode:** go to Manage Teams > Add New, customize the generator settings, and publish. Copy the generated shortcode and add it to any page or post, a widget area, or a template with a PHP function.
-
-=Can I use Smart Team with my page builder?=
-Yes. Save a team layout as a Saved Template, then add it with the Smart Team module in Elementor, Divi 4, Divi 5, WPBakery, Beaver Builder, Oxygen, or Bricks, or with the [sptp_saved_template] shortcode.
-
-=Do I need an API key for the AI Team Builder?=
-Yes. The AI Team Builder uses your own OpenAI, Anthropic, Google Gemini, or Groq API key (or a WordPress Connector), added under Smart Team > Settings > AI Configuration. Nothing is sent to an AI provider until you add a key.
-
-= How can I access more features? =
-A premium version with additional features is available. More information about [Smart Team Pro](https://getwpteam.com/) can be found on our website.
-
+**YouTube** – the Getting Started video loads from youtube.com only after you click play (sending your IP address).
+Terms: https://www.youtube.com/t/terms · Privacy: https://policies.google.com/privacy
 
 == Installation ==
 
-= MINIMUM REQUIREMENTS =
+= Minimum Requirements =
 
-* PHP 7.4 or later
-* MySQL 5.6 or later
 * WordPress 6.6 or later
+* PHP 7.4 or later
 
-**This section describes how to install the plugin and get it working**
+= Automatic Installation (Easiest) =
 
-= AUTOMATIC INSTALLATION (EASIEST WAY) =
+1. In your WordPress dashboard, go to **Plugins > Add New Plugin**.
+2. Search for **Smart Team** by ShapedPlugin.
+3. Click **Install Now**, then **Activate**.
+4. Follow the setup wizard, or go to **Smart Team > Getting Started**.
+5. Add your members under **Smart Team > Add New Member**, then add the **Grid**, **Carousel**, or **List** block to any page or post.
 
-To do an automatic install of Smart Team, log in to your WordPress dashboard, navigate to the Plugins menu, and click.
-Add New.
-In the search field, type "Smart Team" by ShapedPlugin. Once you have found it, you can install it by simply clicking.
-"Install Now" and then "Activate".
+= Manual Installation =
 
-= MANUAL INSTALLATION =
+**Uploading in the WordPress Dashboard**
 
-**Uploading in WordPress Dashboard**
-
-* Download team-free.zip
-* Navigate to the ‘Add New’ in the plugin's dashboard
-* Navigate to the ‘Upload’ area
-* Select team-free.zip from your computer
-* Click ‘Install Now’
-* Activate the plugin in the Plugin dashboard
+1. Download the plugin ZIP file.
+2. Go to **Plugins > Add New Plugin** and click **Upload Plugin**.
+3. Choose the ZIP file and click **Install Now**.
+4. Activate the plugin, then go to **Smart Team > Getting Started**.
 
 **Using FTP**
 
-* Download team-free.zip
-* Extract the team-free directory to your computer
-* Upload the team-free directory to the /wp-content/plugins/ directory
-* Activate the plugin in the Plugin dashboard
+1. Download the plugin ZIP file and extract it on your computer.
+2. Upload the `team-free` folder to the `/wp-content/plugins/` directory on your server.
+3. Go to the **Plugins** screen in WordPress and activate the plugin.
+4. Go to **Smart Team > Getting Started** to set up the plugin.
 
+== Frequently Asked Questions ==
 
+= How do I create a team section with blocks? =
+
+Add your members under **Smart Team > Add New Member**. Then open any page or post in the block editor, add the **Grid**, **Carousel**, or **List** block from the Smart Team category, and choose a Ready Pattern, Build with AI, or start from scratch. Customize everything from the block sidebar.
+
+= How do I create a team with the classic shortcode? =
+
+Go to **Smart Team > Manage Teams > Add New**, choose a layout and your settings, and publish. Copy the `[wpteam id="xxx"]` shortcode and paste it into any page, post, or widget area.
+
+= Will my existing shortcodes still work after updating to version 4? =
+
+Yes. Your `[wpteam id="…"]` shortcodes, the classic Smart Team block, and the Elementor widget keep working exactly as before. Your settings are kept and now live in **Smart Team > Settings**.
+
+= Do I need coding skills to use Smart Team? =
+
+No. Everything is set up with visual controls in the block editor or the shortcode generator.
+
+= Do I need an API key for the AI Team Builder? =
+
+Only for the AI features. Add your own OpenAI, Anthropic, Google Gemini, or Groq API key under **Smart Team > Settings > AI Configuration**, or use an AI provider already connected in WordPress. Ready Patterns and building from scratch work without any key.
+
+= Can I use Smart Team with Elementor, Divi, or another page builder? =
+
+Yes. Save your team layout as a Saved Template and add it with the Smart Team module in Elementor, Divi 4 and Divi 5, WPBakery, Beaver Builder, Oxygen, or Bricks, or with the `[sptp_saved_template id="xxx"]` shortcode.
+
+= Can I show an organization chart? =
+
+Yes. The classic shortcode generator includes an Organization Chart layout, built in a visual chart editor where you pick a member for each position.
+
+= Can I group members by department? =
+
+Yes. Assign Departments and Designations to your members, then show only the members you need in any block or shortcode.
+
+= Does each member get a detail page? =
+
+Yes. Every member can have a detail page. On the **Single Page** tab of the Smart Team dashboard, choose the classic template, or design the page with blocks in the Site Editor.
+
+= Is Smart Team responsive? =
+
+Yes. Smart Team is fully responsive and touch friendly, and you can set columns and spacing separately for desktop, tablet, and mobile.
+
+= Can I add more than one team on a page? =
+
+Yes. Add as many teams as you like, each with its own settings, on any page, post, or template.
+
+= Will Smart Team work with my theme? =
+
+Smart Team works with any theme that follows WordPress coding standards, block or classic. If something doesn't look right, contact our support team and we'll help.
+
+= Is Smart Team translation ready? =
+
+Yes. Smart Team is translation ready, RTL ready, and works with WPML, Polylang, and other multilingual plugins.
+
+= What happens to the free version if I install Pro? =
+
+When Smart Team Pro is active, it takes over and the free version steps aside, so your teams keep working without conflicts.
+
+= Where can I get help or report a bug? =
+
+Post your question in the [support forum](https://wordpress.org/support/plugin/team-free/) or [open a support ticket](https://shapedplugin.com/create-new-ticket/). Please include your WordPress and plugin versions so we can help you faster.
 
 == Screenshots ==
 
-1. Carousel
-2. Grid
-3. List
-4. Multicolumn List
-5. All Members
-6. Add New Member
-7. All Shortcodes
-8. General Settings
-9. Member Styles
-10. Control Member Info
-11. Member Info Styles
-12. Member Image Styles
-13. Carousel Basics
-14. Navigation
-15. Pagination
-16. Miscellaneous
-17. Detail Page Settings
-18. Typography
-19. Export
-20. Import
-21. Single Page
-22. Advanced
-23. Additional CSS
-24. Accessibility
-
+1. Carousel Block
+2. Grid Block
+3. List Block
+4. Isotope Filter Layout
+5. Organization Chart
+6. Card Styles
+7. Carousel
+8. Grid
+9. List
+10. Multicolumn List
+11. All Members
+12. Add New Member
+13. All Shortcodes
+14. General Settings
+15. Member Styles
+16. Control Member Info
+17. Member Info Styles
+18. Member Image Styles
+19. Carousel Basics
+20. Navigation
+21. Pagination
+22. Miscellaneous
+23. Detail Page Settings
+24. Typography
+25. Export
+26. Import
+27. Single Page
+28. Advanced
+29. Additional CSS
+30. Accessibility
 
 == Changelog ==
+
+= Version 4.1.0 – Dec 02, 2026 =
+* New: List block that shows one member per row in three styles, with the photo on the left or right, Ajax Pagination, and one-click switching to Grid or Carousel, so you can present your team in a clean, readable list.
+* New: Refine a List block with AI Team Builder by describing what should change.
+* New: Filter Members by Taxonomies in the Grid, Carousel, and List blocks, so you can show exactly the right people by Department or Designation, with Any, All, or None matching and AND or OR rows.
+* New: Lazy Loading option for member photos, so pages with large teams load faster.
+* New: Inner Padding option for card designs 1 and 2, so you can space the text separately from the whole card.
+* New: Background, active background, and border radius options for Numbers pagination, plus a hover color for Dots, so carousel navigation matches your design.
+* New: Section title for the Organization Chart layout, so you can introduce your team structure clearly.
+* New: Preview the Alternating Grid, Thumbnails Slider, and Spotlight Pro layouts right in the block inserter before you upgrade.
+* Improved: Organization Chart now shows up to three levels with no member limit, so even large teams fit in one chart.
+* Improved: Install and activate plugins from the Our Plugins page without leaving it.
+* Improved: Elementor widget now has an Edit Template link, so you can open the selected Saved Template in one click.
+* Fixed: Isotope filter now searches every page of members, so choosing a department shows all matching results.
+* Fixed: Multiple Isotope filter teams on the same page now filter independently.
+* Fixed: Isotope filter now shows only departments of the displayed members, so no button leads to an empty result.
+* Fixed: Font Awesome 4 icons in team sections now display correctly when another plugin loads Font Awesome 6.
+* Tested: Compatible with WordPress 7.2.
 
 = Version 4.0.0 – Nov 18, 2026 =
 * New: Team Carousel block that shows your team in a sliding carousel, saving space while keeping every member visible.
@@ -652,3 +749,13 @@ In the search field, type "Smart Team" by ShapedPlugin. Once you have found it, 
 
 = 1.0 =
 * First Release
+
+== Upgrade Notice ==
+
+= 4.1.0 =
+
+Adds the List block, one-click layout switching between Grid, Carousel, and List, and new card padding and pagination options. Your existing designs keep their look.
+
+= 4.0.0 =
+
+Major update: new Grid and Carousel blocks, Ready Patterns, AI Team Builder, Saved Templates, and a new dashboard. Existing shortcodes keep working. Requires WordPress 6.6+ and PHP 7.4+. Please back up your site before updating.

@@ -2,6 +2,10 @@ import { __ } from '@wordpress/i18n';
 import { GridIcon } from '../../blocks/grid/icons';
 import { CarouselIcon } from '../../blocks/carousel/icons';
 import { Carousel3dIcon } from '../../blocks/carousel-3d/icons';
+import { TeamListIcon } from '../../blocks/team-list/icons';
+import { AlternatingGridIcon } from '../../blocks/alternating-grid/icons';
+import { ThumbnailsSliderIcon } from '../../blocks/thumbnails-slider/icons';
+import { SpotlightIcon } from '../../blocks/spotlight/icons';
 import { AjaxPaginationIcon } from '../../blocks/ajax-pagination/icons';
 import { AjaxMemberSearchIcon } from '../../blocks/ajax-member-search/icons';
 import { LiveFrontendFilterIcon } from '../../blocks/live-frontend-filter/icons';
@@ -31,6 +35,28 @@ const blocksInfo = {
 		Icon: GridIcon,
 		demoLink: generateDemoLink('grid'),
 		docLink: 'https://docs.getwpteam.com/guide/blocks/grid',
+	},
+	'sptp/alternating-grid': {
+		title: __('Alternating Grid', 'team-free'),
+		Icon: AlternatingGridIcon,
+		demoLink: generateDemoLink('alternating-grid'),
+		docLink: 'https://docs.getwpteam.com/guide/blocks/alternating-grid',
+	},
+	'sptp/thumbnails-slider': {
+		title: __('Thumbnails Slider', 'team-free'),
+		Icon: ThumbnailsSliderIcon,
+		demoLink: generateDemoLink('thumbnails-slider'),
+		docLink: 'https://docs.getwpteam.com/guide/blocks/thumbnails-slider',
+	},
+	'sptp/team-list': {
+		title: __('List', 'team-free'),
+		Icon: TeamListIcon,
+		docLink: 'https://docs.getwpteam.com/guide/blocks/list',
+	},
+	'sptp/spotlight': {
+		title: __('Spotlight', 'team-free'),
+		Icon: SpotlightIcon,
+		docLink: 'https://docs.getwpteam.com/guide/blocks/spotlight',
 	},
 	'sptp/ajax-pagination': {
 		title: __('Ajax Pagination', 'team-free'),

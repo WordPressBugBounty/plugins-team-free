@@ -49,6 +49,20 @@ class MemberQuery {
 	const ORDER_OPTIONS   = array( 'asc', 'desc' );
 
 	/**
+	 * Taxonomies the Query Builder's Taxonomies rows may filter on. Location,
+	 * Language and Gender are Pro-only (registered as locked placeholders), so a
+	 * Pro-saved row for one of them is skipped here, never queried.
+	 */
+	const QUERY_TAXONOMIES = array( 'sptp_group', 'sptp_designation' );
+
+	/**
+	 * Bounds on a Taxonomies filter: each row is one tax_query JOIN, so rows and
+	 * term ids per row are capped (the picker offers one row per taxonomy).
+	 */
+	const MAX_TAXONOMY_ROWS = 10;
+	const MAX_TERMS_PER_ROW = 100;
+
+	/**
 	 * Query members. Accepts block-attribute-shaped or REST-shaped args.
 	 *
 	 * @param array $args Query arguments.
@@ -62,6 +76,8 @@ class MemberQuery {
 			'order'         => 'desc',
 			'offset'        => 0,
 			'groups'        => array(),
+			'taxonomies'    => array(),
+			'tax_relation'  => 'AND',
 			'include'       => array(),
 			'exclude'       => array(),
 			'enable_random' => false,
@@ -109,6 +125,27 @@ class MemberQuery {
 					'terms'    => array_filter( array_map( 'intval', $args['groups'] ) ),
 				),
 			);
+		}
+
+		// Query Builder taxonomy rows (type + terms + Any/All/None), ANDed with the
+		// legacy Department selection above when both are present.
+		$builder_clauses = self::taxonomy_clauses( $args['taxonomies'] );
+		if ( ! empty( $builder_clauses ) ) {
+			if ( count( $builder_clauses ) > 1 ) {
+				$builder_clauses['relation'] = 'OR' === strtoupper( (string) $args['tax_relation'] ) ? 'OR' : 'AND';
+				$builder_group               = $builder_clauses;
+			} else {
+				$builder_group = $builder_clauses[0];
+			}
+
+			// Bounded: allow-listed taxonomies, at most MAX_TAXONOMY_ROWS rows of MAX_TERMS_PER_ROW terms.
+			$query_args['tax_query'] = empty( $query_args['tax_query'] ) // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+				? array( $builder_group )
+				: array(
+					'relation' => 'AND',
+					$query_args['tax_query'][0],
+					$builder_group,
+				);
 		}
 
 		// Include / exclude specific members.
@@ -213,15 +250,29 @@ class MemberQuery {
 	 * @return array
 	 */
 	public static function build_args_from_attributes( $attributes ) {
-		// Filter Members is always Latest in Free: Taxonomies/Specific are Pro
-		// (Pro_Gate::FREE_FILTER_BY), so `filterBy`, `selectedGroups` and
-		// `includesItems` are ignored on read and never rewritten.
+		// Filter Members: Latest and Taxonomies are free (Pro_Gate::FREE_FILTER_BY).
+		// Specific is Pro, so `includesItems` is ignored on read; nothing is
+		// ever rewritten.
+		$filter_by  = isset( $attributes['filterBy'] ) && is_scalar( $attributes['filterBy'] ) ? (string) $attributes['filterBy'] : 'latest';
+		$groups     = array();
+		$taxonomies = array();
+		if ( 'groups' === $filter_by && in_array( 'groups', Pro_Gate::FREE_FILTER_BY, true ) ) {
+			$taxonomies = isset( $attributes['taxonomies'] ) && is_array( $attributes['taxonomies'] ) ? $attributes['taxonomies'] : array();
+			// Blocks saved before the multi-taxonomy builder only hold Department ids.
+			if ( empty( self::taxonomy_clauses( $taxonomies ) ) ) {
+				$taxonomies = array();
+				$groups     = self::normalize_option_ids( $attributes['selectedGroups'] ?? array() );
+			}
+		}
+
 		return array(
 			'per_page'      => self::clamp_limit( $attributes['limit'] ?? self::DEFAULT_PER_PAGE ),
 			'page'          => isset( $attributes['page'] ) ? intval( $attributes['page'] ) : 1,
 			'orderby'       => self::allowed( $attributes['orderBy'] ?? '', self::ORDERBY_OPTIONS, 'date' ),
 			'order'         => self::allowed( $attributes['order'] ?? '', self::ORDER_OPTIONS, 'desc' ),
-			'groups'        => array(),
+			'groups'        => $groups,
+			'taxonomies'    => $taxonomies,
+			'tax_relation'  => isset( $attributes['taxRelation'] ) && 'OR' === strtoupper( (string) $attributes['taxRelation'] ) ? 'OR' : 'AND',
 			'include'       => array(),
 			'exclude'       => isset( $attributes['excludesItems'] ) && is_array( $attributes['excludesItems'] ) ? self::normalize_option_ids( $attributes['excludesItems'] ) : array(),
 			'enable_random' => ! empty( $attributes['enableRandomOrder'] ),
@@ -243,10 +294,59 @@ class MemberQuery {
 			'orderby'       => self::allowed( $request->get_param( 'orderby' ), self::ORDERBY_OPTIONS, 'date' ),
 			'order'         => self::allowed( $request->get_param( 'order' ), self::ORDER_OPTIONS, 'desc' ),
 			'groups'        => $request->get_param( 'groups' ) ? sanitize_text_field( $request->get_param( 'groups' ) ) : '',
+			'taxonomies'    => self::decode_taxonomy_rows( $request->get_param( 'taxonomies' ) ),
+			'tax_relation'  => 'OR' === strtoupper( (string) $request->get_param( 'tax_relation' ) ) ? 'OR' : 'AND',
 			'include'       => $request->get_param( 'include' ) ? sanitize_text_field( $request->get_param( 'include' ) ) : '',
 			'exclude'       => $request->get_param( 'exclude' ) ? sanitize_text_field( $request->get_param( 'exclude' ) ) : '',
 			'enable_random' => (bool) $request->get_param( 'random' ),
 		);
+	}
+
+	/**
+	 * Taxonomy rows arrive as a JSON string on REST requests.
+	 *
+	 * @param mixed $raw JSON string or an already-decoded array.
+	 * @return array
+	 */
+	public static function decode_taxonomy_rows( $raw ) {
+		if ( is_string( $raw ) && '' !== $raw ) {
+			$raw = json_decode( $raw, true );
+		}
+		return is_array( $raw ) ? $raw : array();
+	}
+
+	/**
+	 * Query Builder taxonomy rows → tax_query clauses. Rows with a taxonomy
+	 * outside QUERY_TAXONOMIES, or no terms, are skipped.
+	 *
+	 * @param mixed $rows Rows of { type, value, operator }.
+	 * @return array<int, array>
+	 */
+	public static function taxonomy_clauses( $rows ) {
+		if ( ! is_array( $rows ) ) {
+			return array();
+		}
+
+		$operators = array( 'IN', 'AND', 'NOT IN' );
+		$clauses   = array();
+
+		foreach ( array_slice( array_values( $rows ), 0, self::MAX_TAXONOMY_ROWS ) as $row ) {
+			$type = is_array( $row ) && is_scalar( $row['type'] ?? null ) ? (string) $row['type'] : '';
+			$ids  = is_array( $row ) ? array_slice( self::normalize_option_ids( $row['value'] ?? array() ), 0, self::MAX_TERMS_PER_ROW ) : array();
+			if ( ! in_array( $type, self::QUERY_TAXONOMIES, true ) || empty( $ids ) || ! taxonomy_exists( $type ) ) {
+				continue;
+			}
+
+			$operator  = strtoupper( (string) ( $row['operator'] ?? 'IN' ) );
+			$clauses[] = array(
+				'taxonomy' => $type,
+				'field'    => 'term_id',
+				'terms'    => $ids,
+				'operator' => in_array( $operator, $operators, true ) ? $operator : 'IN',
+			);
+		}
+
+		return $clauses;
 	}
 
 	/**

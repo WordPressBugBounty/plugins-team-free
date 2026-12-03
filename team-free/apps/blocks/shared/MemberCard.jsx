@@ -285,7 +285,7 @@ export default function MemberCard({
 							src={src}
 							srcSet={srcSet}
 							alt={alt}
-							loading="eager"
+							loading={image.lazy ? 'lazy' : 'eager'}
 						/>
 					</div>
 				);
@@ -532,7 +532,8 @@ export default function MemberCard({
 	// reveal on hover via __content opacity, which would otherwise hide the
 	// photo too).
 	const isOverlay = typeof cardDesign === 'string' && cardDesign.indexOf('overlay-') === 0;
-	const imageFirst = ['card-3', 'card-4', 'card-5'].includes(cardDesign) || isOverlay;
+	const imageFirst =
+		['card-3', 'card-4', 'card-5', 'list-1', 'list-2'].includes(cardDesign) || isOverlay;
 	const splitImage = cardDesign === 'card-2' || imageFirst;
 	// card-6 (Figma Card_06) and card-8 (Figma Card_08) keep the photo in the
 	// sortable flow but move the social icons ONTO it (the __social-flyout
@@ -550,7 +551,8 @@ export default function MemberCard({
 	// only) — while the remaining elements stay in __content. Side elements
 	// are always visible.
 	const SIDE_KEYS = ['image', 'name', 'role'];
-	const sideColumn = cardDesign === 'card-9' || cardDesign === 'card-10';
+	// list-3 groups them the same way (its photo + name/role block).
+	const sideColumn = ['card-9', 'card-10', 'list-3'].includes(cardDesign);
 	const contentElements = elements.filter(
 		(key) =>
 			!(splitImage && key === 'image') &&

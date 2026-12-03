@@ -231,6 +231,8 @@ class Admin {
 		}
 		if ( 'sptp_generator' === $current_post_type ) {
 			wp_enqueue_script( 'team-free-swiper' );
+			// The Isotope (filter) layout's live preview filters with the bundled library.
+			wp_enqueue_script( 'team-free-isotope' );
 			wp_enqueue_style( 'sptp_element_block_icon', SPT_PLUGIN_ROOT . 'src/Admin/css/fontello.css', array(), SPT_PLUGIN_VERSION, 'all' );
 			// The org-chart layout is previewed only on the shortcode generator screen.
 			wp_enqueue_script( 'team-pro-chart-admin', plugin_dir_url( __FILE__ ) . 'js/team-org-chart.min.js', array( 'jquery' ), $this->version, true );

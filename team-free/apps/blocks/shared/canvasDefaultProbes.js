@@ -15,6 +15,8 @@ import memberModalContent from '../member-modal-content/dynamicCss';
 import memberName from '../member-name/dynamicCss';
 import memberSkills from '../member-skills/dynamicCss';
 import socialProfile from '../social-profile/dynamicCss';
+import teamList from '../team-list/dynamicCss';
+import { resolveDesign as resolveListDesign } from '../team-list/styles';
 
 const PROBES = {
 	'ajax-pagination': ajaxPagination,
@@ -28,6 +30,8 @@ const PROBES = {
 	'member-name': memberName,
 	'member-skills': memberSkills,
 	'social-profile': socialProfile,
+	'team-list': (attributes) =>
+		teamList({ ...attributes, cardDesign: resolveListDesign(attributes.cardDesign) }),
 	// 3D Carousel renders through Carousel's renderer in Free.
 	'carousel-3d': carousel,
 };

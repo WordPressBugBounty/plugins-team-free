@@ -151,7 +151,14 @@ const SavedTemplateSidebar = () => {
 					{__('Saved Templates.', 'team-free')}
 				</a>
 			</p>
-			<button type="button" className="sptp-shortcode-panel__chip" onClick={handleCopy}>
+			<button
+				type="button"
+				className="sptp-shortcode-panel__chip"
+				onClick={handleCopy}
+				aria-label={
+					copied ? __('Shortcode copied', 'team-free') : __('Copy shortcode', 'team-free')
+				}
+			>
 				<span className="sptp-shortcode-panel__code">{shortcode}</span>
 				<span className="sptp-shortcode-panel__copy">
 					{copied ? (

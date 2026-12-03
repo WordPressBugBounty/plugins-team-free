@@ -8,6 +8,8 @@
 namespace ShapedPlugin\WPTeam\Blocks\Includes\ReadyPatterns;
 
 use ShapedPlugin\WPTeam\Blocks\Includes\Pro_Gate;
+use ShapedPlugin\WPTeam\Blocks\Includes\CardPaddingCompat;
+use ShapedPlugin\WPTeam\Blocks\Includes\PaginationCompat;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -208,7 +210,8 @@ class Controller {
 
 		return rest_ensure_response(
 			array(
-				'content' => $content,
+				// Patterns still written for 4.0.0 carry card-1's old static text inset and the old pagination color meaning.
+				'content' => CardPaddingCompat::migrate_content( PaginationCompat::migrate_content( $content ) ),
 			)
 		);
 	}

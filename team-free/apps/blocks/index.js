@@ -39,6 +39,11 @@ import './carousel';
 // every carousel precedes Grid in the Smart Team section.
 import './carousel-3d';
 import './grid';
+import './team-list';
+// Pro-only layouts: registered stubs (crown in the inserter, Pro notice on the canvas).
+import './alternating-grid';
+import './thumbnails-slider';
+import './spotlight';
 import './team-group';
 import './additional-information';
 import './custom-information';

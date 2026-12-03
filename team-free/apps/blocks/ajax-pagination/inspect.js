@@ -28,6 +28,7 @@ import {
 import { BgIcon, GradientIcon } from '../../components/background/svgIcon';
 import { JustifyLeftIcon, JustifyCenterIcon, JustifyRightIcon } from '../../components/icons';
 import { AdvancedSettings } from './advance';
+import { NEW_ITEM_PER_PAGE } from './constants';
 
 /* Settings tab — Show Member Per Page, the Display Style dropdown
  * (one control for Load More Button / Only Number / Number with Next-Previous /
@@ -72,6 +73,7 @@ function PaginationSettings({ attributes, setAttributes }) {
 				label={__('Show Member Per Page', 'team-free')}
 				attributes={itemPerPage}
 				attributesKey="itemPerPage"
+				defaultValue={NEW_ITEM_PER_PAGE}
 				setAttributes={setAttributes}
 				min={1}
 				max={50}

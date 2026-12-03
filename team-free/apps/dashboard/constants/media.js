@@ -1,8 +1,8 @@
 // The intro video shown on Getting Started and on the wizard's Welcome step —
 // both render the same poster, so the id and poster path live in one place.
-// "Smart Team - Getting Started" (ShapedPlugin YouTube). The poster is shipped
+// The Smart Team intro video (ShapedPlugin YouTube, youtube.com/watch?v=VUC0g-qfQlA). The poster is shipped
 // locally so nothing is requested from YouTube until the visitor clicks play.
-export const INTRO_VIDEO_ID = 'E1PwdV-czeU';
+export const INTRO_VIDEO_ID = 'VUC0g-qfQlA';
 
 // The Smart Team tutorials playlist, opened by Get Help → Video Tutorials.
 export const VIDEO_TUTORIALS_URL =

@@ -1,0 +1,17 @@
+// Brand green on core controls (focus ring, checked toggle, thumbs) instead of WP blue.
+// WP 7.2 components read the `--wpds-*` design tokens (defined blue on :root) before
+// `--wp-admin-theme-color`, so both sets are needed to cover 6.3 through 7.2+.
+@mixin brand-tokens {
+	--wp-admin-theme-color: #2b5f47;
+	--wp-admin-theme-color-darker-10: #234e3a;
+	--wp-admin-theme-color-darker-20: #1c3d2d;
+	--wpds-color-stroke-focus: #2b5f47;
+	--wpds-color-stroke-interactive-brand: #2b5f47;
+	--wpds-color-stroke-interactive-brand-active: #234e3a;
+	--wpds-color-foreground-interactive-brand: #2b5f47;
+	--wpds-color-foreground-interactive-brand-active: #1c3d2d;
+	--wpds-color-background-interactive-brand-strong: #2b5f47;
+	--wpds-color-background-interactive-brand-strong-active: #234e3a;
+	--wpds-color-background-thumb-brand: #2b5f47;
+	--wpds-color-background-thumb-brand-active: #234e3a;
+}

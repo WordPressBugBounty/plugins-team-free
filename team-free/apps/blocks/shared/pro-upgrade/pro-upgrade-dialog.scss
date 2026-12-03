@@ -85,7 +85,8 @@ $sp-smart-team-pro-upgrade-muted: #50575e;
   gap: 16px;
   width: max-content;
   padding-left: 16px;
-  animation: sp-smart-team-pro-upgrade-lane 36s linear infinite;
+  // ~5s per card (11 cards today): scale it with the card count to keep the drift speed.
+  animation: sp-smart-team-pro-upgrade-lane 56s linear infinite;
 }
 
 // Typed selector so the editor's figure margins stay out.

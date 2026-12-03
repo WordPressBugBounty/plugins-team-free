@@ -21,6 +21,8 @@
 	}
 
 	.components-tab-panel__tabs button {
+		// WP 7.2's tab button no longer centers its content by default.
+		display: flex;
 		color: #2f2f2f;
 		height: 40px;
 		font-size: 14px;
@@ -37,11 +39,19 @@
 		// rounds the two differently and the inactive tab's content drifts
 		// up a few pixels.
 		position: relative;
+
+		// Core's hover/indicator line would draw on top of our border-bottom underline (WP 7.2).
+		&::before,
+		&::after {
+			display: none;
+		}
 	}
 
 	// Brand-color tabs on hover (matches the panel-title hover behavior).
 	.components-tab-panel__tabs button:hover {
 		color: var(--sp-smart-team-primary-2-600);
+		box-shadow: none;
+		background: transparent;
 
 		span svg {
 			fill: var(--sp-smart-team-primary-2-600);

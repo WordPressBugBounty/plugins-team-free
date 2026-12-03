@@ -11,6 +11,7 @@
 
 import { useEffect, useState } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
+import { decodeEntities } from '@wordpress/html-entities';
 import { addQueryArgs } from '@wordpress/url';
 
 const useGroups = (taxonomy = '') => {
@@ -25,7 +26,15 @@ const useGroups = (taxonomy = '') => {
 			.catch(() => [])
 			.then((options) => {
 				if (isMounted) {
-					setGroups(Array.isArray(options) ? options : []);
+					// Term names arrive HTML-encoded (`&amp;`) and JSX would print them literally.
+					setGroups(
+						Array.isArray(options)
+							? options.map((option) => ({
+									...option,
+									label: decodeEntities(option.label),
+								}))
+							: []
+					);
 				}
 			});
 

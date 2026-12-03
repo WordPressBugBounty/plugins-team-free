@@ -17,6 +17,12 @@ defined( 'ABSPATH' ) || exit;
 return array(
 	'align'                    => Att_Utils::string( 'wide' ),
 	'cardDesign'               => Att_Utils::select_field( '' ),
+	// Pro's Flip Card design (renders as card-1 here): registered, never read, so a
+	// Pro-saved value survives a save in Free (Rule 2).
+	'flipEnable'               => Att_Utils::boolean( true ),
+	'flipStyle'                => Att_Utils::select_field( 'horizontal' ),
+	'flipTrigger'              => Att_Utils::button_group( 'hover' ),
+	'flipJustifyContent'       => Att_Utils::button_group( '' ),
 	'imagePosition'            => Att_Utils::button_group( 'left' ),
 	'imageContentGap'          => Att_Utils::range_control( 24, 'px' ),
 	'imageAreaPosition'        => Att_Utils::button_group( 'left' ),
@@ -32,6 +38,10 @@ return array(
 	// --- Query Builder ------------------------------------------------------
 	'filterBy'                 => Att_Utils::select_field( 'latest' ),
 	'selectedGroups'           => Att_Utils::array_field(),
+	// Filter Members → Taxonomies is free for Department + Designation (MemberQuery::taxonomy_clauses());
+	// Location / Language / Gender rows a Pro block saved are skipped (QUERY_TAXONOMIES), never queried.
+	'taxonomies'               => Att_Utils::array_field(),
+	'taxRelation'              => Att_Utils::select_field( 'AND' ),
 	'includesItems'            => Att_Utils::array_field(),
 	'excludesItems'            => Att_Utils::array_field(),
 	'limit'                    => Att_Utils::number( 6 ),
@@ -80,6 +90,8 @@ return array(
 	'cardBoxShadow'            => Att_Utils::box_shadow( false, 0, 0, 0, 0, '#4E4F521A', 'Outset' ),
 	'cardBoxShadowHover'       => Att_Utils::box_shadow( false, 0, 0, 0, 0, '#4E4F521A', 'Outset' ),
 	'cardPadding'              => Att_Utils::responsive_spacing( '', '', '', '', 'px', true ),
+	// Inner Padding — text area only (card-1/2); Content Padding (cardPadding) wraps the whole card.
+	'cardInnerPadding'         => Att_Utils::responsive_spacing( '', '', '', '', 'px', true ),
 	// Pro-only — registered so a Pro-saved block re-saved in Free keeps the value (unregistered attrs are dropped).
 	'cardContentMargin'        => Att_Utils::responsive_spacing( '', '', '', '', 'px', true ),
 

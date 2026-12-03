@@ -27,13 +27,65 @@ const FLEX_ALIGN = { left: 'flex-start', center: 'center', right: 'flex-end' };
 
 // Extract a width/height dimension (value+unit) from a width_height attribute
 // for a device, or '' when unset. Twin of Grid.php size_dim_value().
-const sizeDimValue = (size, dim, device) => {
+export const sizeDimValue = (size, dim, device) => {
 	const value = size?.device?.[device]?.[dim];
 	if (value === '' || value === null || value === undefined) {
 		return '';
 	}
 	const unit = size?.unit?.[device]?.[dim] ?? 'px';
 	return `${value}${unit}`;
+};
+
+// Each design's own photo width — what a preset ratio renders (mirrors team-list
+// STYLE_PRESETS). Only the free designs: a Pro design reaches this file as card-1
+// (resolveStyleAttributes). Twin of Css_Helpers::PRESET_IMAGE_WIDTHS.
+export const PRESET_IMAGE_WIDTHS = {
+	'list-1': '282px',
+	'list-2': '218px',
+	'list-3': '80px',
+};
+
+// Photo width per device. Custom W×H only lives under the Custom ratio (WP Carousel
+// Pro's rule); a preset renders the design width, so a stale custom width never
+// shrinks it. Twin of Css_Helpers::card_image_width().
+export const cardImageWidth = (attributes, device) =>
+	attributes.imageAspectRatio === 'custom'
+		? sizeDimValue(attributes.imageSize, 'width', device)
+		: PRESET_IMAGE_WIDTHS[attributes.cardDesign] || '';
+
+const RATIO_UNITS = ['px', 'em', 'rem'];
+
+// Height side of the photo box (WP Carousel Pro's customAspectBoxCss). A preset
+// ratio owns the height, so a saved Custom height never leaks into it. A Custom
+// W×H in one fixed unit becomes a ratio box so it scales like the presets;
+// otherwise the box is reset per device so a Desktop ratio cannot cascade into
+// Tablet/Mobile. Twin of Css_Helpers::custom_image_box().
+export const customImageBox = (size, aspect, device) => {
+	if (aspect !== 'custom') {
+		return { styles: {}, wrap: {} };
+	}
+	const width = Number(size?.device?.[device]?.width);
+	const height = Number(size?.device?.[device]?.height);
+	const widthUnit = size?.unit?.[device]?.width ?? 'px';
+	const heightUnit = size?.unit?.[device]?.height ?? 'px';
+	if (width > 0 && height > 0 && widthUnit === heightUnit && RATIO_UNITS.includes(widthUnit)) {
+		return {
+			styles: { 'max-width': '100%', height: 'auto', 'aspect-ratio': `${width} / ${height}` },
+			wrap: { position: 'absolute', inset: '0' },
+		};
+	}
+	// The untouched default (100% × Auto) inherits the larger device's box.
+	const rawHeight = size?.device?.[device]?.height;
+	const isDefault =
+		(rawHeight === '' || rawHeight === null || rawHeight === undefined) &&
+		(!(width > 0) || (width === 100 && widthUnit === '%'));
+	if (isDefault) {
+		return { styles: {}, wrap: {} };
+	}
+	return {
+		styles: { height: sizeDimValue(size, 'height', device), 'aspect-ratio': 'auto' },
+		wrap: { position: 'relative', inset: 'auto' },
+	};
 };
 
 // True when a spacing attribute has any side filled on any device. Only an empty
@@ -50,6 +102,52 @@ const spacingHasValue = (spacing) => {
 	return Object.values(devices).some(sideSet);
 };
 
+// Designs with a Content Padding (whole card) + Inner Padding (text only) pair and no
+// Image Margin. Free's share of Pro's list (card-1/2/6/8 + spotlight): Pro designs
+// render as card-1 here (resolveStyleAttributes), so only the free two need naming.
+// Twin of CardCss::INNER_PADDING_DESIGNS.
+export const INNER_PADDING_DESIGNS = ['card-1', 'card-2'];
+
+// One `--sptp-inner-*` variable per set side; unset sides keep the design's SCSS fallback.
+// Twin of CardCss::inner_padding_vars().
+const innerPaddingVars = (spacing, device) => {
+	const unit =
+		typeof spacing?.unit === 'object' ? spacing.unit?.[device] || 'px' : spacing?.unit || 'px';
+	const vars = {};
+	['top', 'right', 'bottom', 'left'].forEach((side) => {
+		const value = spacing?.device?.[device]?.[side] ?? '';
+		if (value !== '' && value !== null) {
+			vars[`--sptp-inner-${side}`] = `${value}${unit}`;
+		}
+	});
+	return vars;
+};
+
+// Card Padding on list-2's tinted panel: the photo overlaps the panel on its side
+// (or its top on phones), so team-list/style.scss sets those clearances as
+// variables and the padding adds to them. Twin of CardCss::list_panel_padding().
+const listPanelPadding = (spacing, device) => {
+	const padding = responsiveSpacingValue(spacing, device);
+	// An unset device inherits the larger one's padding; zero-filling it would reset it.
+	if (padding === '') {
+		return padding;
+	}
+	const unit =
+		typeof spacing.unit === 'object' ? spacing.unit?.[device] || 'px' : spacing.unit || 'px';
+	const side = {};
+	['top', 'right', 'bottom', 'left'].forEach((key) => {
+		const value = spacing.device?.[device]?.[key] ?? '';
+		side[key] = value === '' ? `0${unit}` : `${value}${unit}`;
+	});
+	side.top = `calc(var(--sptp-list-clear-top, 0px) + ${side.top})`;
+	side.left = `calc(var(--sptp-list-clear-left, 0px) + ${side.left})`;
+	side.right = `calc(var(--sptp-list-clear-right, 0px) + ${side.right})`;
+	return `${side.top} ${side.right} ${side.bottom} ${side.left}`;
+};
+
+// List designs: Align Items (contentPosition) → the row's cross axis.
+const LIST_ALIGN = { top: 'flex-start', center: 'center', bottom: 'flex-end' };
+
 // Shared card rules for one device (twin of CardCss::card_responsive_css()).
 export const cardResponsiveCss = (attributes, deviceType) => {
 	const {
@@ -60,6 +158,7 @@ export const cardResponsiveCss = (attributes, deviceType) => {
 		contentBoxOffset,
 		contentBoxAlignment,
 		contentAlignment,
+		contentPosition,
 		cardBg,
 		cardBorder,
 		cardBorderWidth,
@@ -67,6 +166,7 @@ export const cardResponsiveCss = (attributes, deviceType) => {
 		cardBoxShadow,
 		cardBoxShadowHover,
 		cardPadding,
+		cardInnerPadding,
 		cardBorderHover,
 		cardBorderWidthHover,
 		nameColor,
@@ -154,14 +254,29 @@ export const cardResponsiveCss = (attributes, deviceType) => {
 	// reads as a discrete box, so it alone gets the box retarget; the other
 	// overlays keep border/radius/padding on the full-bleed card.
 	const isOverlayDesign = typeof cardDesign === 'string' && cardDesign.indexOf('overlay-') === 0;
-	const boxOnContent = ['card-3', 'card-4', 'card-5', 'overlay-2'].includes(cardDesign);
+	// list-2's tinted panel is its __content box, like card-3's.
+	const boxOnContent = ['card-3', 'card-4', 'card-5', 'overlay-2', 'list-2'].includes(cardDesign);
 	const cardStyles = boxOnContent
 		? {}
 		: { padding: responsiveSpacingValue(cardPadding, deviceType) };
 	const contentStyles =
 		boxOnContent && spacingHasValue(cardPadding)
-			? { padding: responsiveSpacingValue(cardPadding, deviceType) }
+			? {
+					padding:
+						cardDesign === 'list-2'
+							? listPanelPadding(cardPadding, deviceType)
+							: responsiveSpacingValue(cardPadding, deviceType),
+				}
 			: {};
+	// Inner Padding: card-2's photo sits outside __content, so it pads directly; on card-1
+	// (photo in flow) the SCSS reads it as variables the photo cancels, keeping it flush.
+	if (INNER_PADDING_DESIGNS.includes(cardDesign) && spacingHasValue(cardInnerPadding)) {
+		if (cardDesign === 'card-2') {
+			contentStyles.padding = responsiveSpacingValue(cardInnerPadding, deviceType);
+		} else {
+			Object.assign(contentStyles, innerPaddingVars(cardInnerPadding, deviceType));
+		}
+	}
 	if (deviceType === 'Desktop') {
 		// Image To Content Gap — the photo-to-text flex gap on card-2's split
 		// row. Image Area Gap is card-9's equivalent for its __side column.
@@ -188,7 +303,7 @@ export const cardResponsiveCss = (attributes, deviceType) => {
 		const bgInMask = isOverlayDesign && !!imageMasking && !!imageMaskShape;
 		const bgOnContent =
 			(isOverlayDesign && !bgInMask) ||
-			['card-3', 'card-4', 'card-5', 'card-6'].includes(cardDesign);
+			['card-3', 'card-4', 'card-5', 'card-6', 'list-2'].includes(cardDesign);
 		const boxStyles = {
 			'border-radius': boxOnContent
 				? spacingHasValue(cardBorderRadius)
@@ -300,13 +415,22 @@ export const cardResponsiveCss = (attributes, deviceType) => {
 	// panel hides both controls): the avatar is absolutely positioned to fill the
 	// card, so a width would win over the right inset and a margin would shrink
 	// the full-bleed photo — skip them even if older values are saved.
-	const avatarWidth = sizeDimValue(imageSize, 'width', deviceType);
+	// Width / Height only apply under the Custom ratio (cardImageWidth / customImageBox):
+	// a preset owns the box, so switching back from Custom drops the saved size.
+	const avatarWidth = cardImageWidth(attributes, deviceType);
+	const imageBox = customImageBox(imageSize, attributes.imageAspectRatio, deviceType);
 	const avatarStyles = isOverlayDesign
 		? {}
 		: {
 				width: avatarWidth === '100%' ? '' : avatarWidth,
-				height: sizeDimValue(imageSize, 'height', deviceType),
+				height: '',
+				...imageBox.styles,
 			};
+	// A Custom width must beat the row designs' flex sizing (card-2's flex: 1).
+	if (!isOverlayDesign && attributes.imageAspectRatio === 'custom' && avatarStyles.width) {
+		avatarStyles.flex = '0 0 auto';
+	}
+	// Still honored on INNER_PADDING_DESIGNS: 4.0.0 content and published patterns set it there.
 	if (!isOverlayDesign && spacingHasValue(imageMargin)) {
 		avatarStyles.margin = responsiveSpacingValue(imageMargin, deviceType);
 	}
@@ -314,6 +438,13 @@ export const cardResponsiveCss = (attributes, deviceType) => {
 		selector: `${base} .sp-smart-team-card__avatar`,
 		styles: avatarStyles,
 	});
+	// A ratio box sizes itself, so the photo leaves the flow like the preset ratios.
+	if (!isOverlayDesign) {
+		allResponsiveCss.push({
+			selector: `${base} .sp-smart-team-card__avatar--ratio-custom .sp-smart-team-card__image-wrap`,
+			styles: imageBox.wrap,
+		});
+	}
 
 	// Responsive: Basic Information typography + margin (name/role/bio).
 	// Margin only emits when the user set a non-zero value, so card-design
@@ -560,6 +691,15 @@ export const cardResponsiveCss = (attributes, deviceType) => {
 			selector: `${base} .sp-smart-team-card__social a`,
 			styles: { 'border-radius': spacingShorthandValue(socialBorderRadius) },
 		});
+
+		// List designs: Align Items — the photo/text row's cross axis (team-list/style.scss).
+		const listAlign = LIST_ALIGN[contentPosition];
+		if (['list-1', 'list-2', 'list-3'].includes(cardDesign) && listAlign) {
+			allResponsiveCss.push({
+				selector: `${base} .sp-smart-team-card`,
+				styles: { '--sptp-list-align': listAlign },
+			});
+		}
 
 		// Non-responsive: card content alignment (text + flex children).
 		if (contentAlignment) {

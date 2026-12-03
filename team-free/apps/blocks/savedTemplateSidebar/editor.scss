@@ -5,6 +5,10 @@
 }
 
 .sptp-shortcode-portal {
+	// WP 7.2's sidebar sizes to its content — pin to the core 280px so a long shortcode can't widen it.
+	width: 280px;
+	max-width: 100%;
+	box-sizing: border-box;
 	background: #fff;
 	border-bottom: 1px solid #ccc;
 	flex-shrink: 0;
@@ -61,20 +65,27 @@
 	}
 
 	&__code {
+		// A flex item's min-width:auto would keep the full text width and skip the ellipsis.
+		min-width: 0;
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
 
+	// The slot fits the icon, and grows to fit "Copied!" while the code
+	// gives up the room (its ellipsis), so the label stays inside the chip.
 	&__copy {
 		display: inline-flex;
+		align-items: center;
+		justify-content: center;
 		flex-shrink: 0;
-		width: 18px;
+		min-width: 18px;
 		height: 18px;
+		margin-left: auto;
 		color: #3d434b;
 
 		&-text {
-			width: max-content;
+			white-space: nowrap;
 			color: #317d46;
 		}
 	}

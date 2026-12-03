@@ -1,5 +1,5 @@
 /**
- * WidthHeight — two independent dimension fields (Figma: Member Image → Width/Height).
+ * WidthHeight — two independent dimension fields (Member Image → Width/Height).
  *
  * Each field has its own label, device (responsive) indicator and unit badge
  * (no linked-fields mode), and the height can be left empty to mean "Auto".
@@ -68,10 +68,11 @@ const WidthHeight = ({
 		return (
 			<div className="sp-smart-team-wh-field">
 				<div className="sp-smart-team-wh-field__head">
-					<span className="sp-smart-team-component-title">{label}</span>
-					{/* Device switcher, reset and unit sit as one tight cluster. */}
-					<div className="sp-smart-team-wh-field__controls">
+					<div className="sp-smart-team-wh-field__label">
+						<span className="sp-smart-team-component-title">{label}</span>
 						<Responsive />
+					</div>
+					<div className="sp-smart-team-wh-field__controls">
 						{resetIcon && (
 							<ResetButton
 								onClick={() =>

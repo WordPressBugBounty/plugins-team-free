@@ -12,6 +12,7 @@ import {
 	resolveDetailsOpenAs,
 	resolveImageHoverEffect,
 	resolveMakeClickable,
+	resolveCardDesign,
 } from './proGate';
 
 // The on-photo flyout corner (Icon Position control), whitelisted like the
@@ -33,6 +34,7 @@ export default function useCardSettings(attributes) {
 		socialIconPosition,
 		imageResolution,
 		imageAspectRatio,
+		imageLazyLoad,
 		imageRetina,
 		imageHoverEffect,
 		showMemberDetails,
@@ -43,7 +45,11 @@ export default function useCardSettings(attributes) {
 
 	// Pro-only elements are skipped, like Pro_Gate::card_elements() on the
 	// server — the stored list itself is left untouched.
-	const elements = orderedElements(cardElements).filter(isFreeCardElement);
+	const ordered = orderedElements(cardElements).filter(isFreeCardElement);
+	// The list-1 / list-2 photo is their layout, so a block saved with it off
+	// still renders it. Twin of prepare_render_settings().
+	const photoRequired = ['list-1', 'list-2'].includes(resolveCardDesign(attributes.cardDesign));
+	const elements = photoRequired && !ordered.includes('image') ? ['image', ...ordered] : ordered;
 
 	// The Read More button is Pro-only in its entirety — twin of
 	// Pro_Gate::read_more_button(), which always renders it off.
@@ -74,12 +80,13 @@ export default function useCardSettings(attributes) {
 	// reads `hoverEffect` or `hoverContent` (twin of prepare_render_settings()),
 	// so every element renders at rest.
 
-	// Image Flip, Lazy Loading, Special Tag and Image Filter are Pro — Free
-	// has no render path for them (their stored attributes are left
-	// untouched). A Pro Hover Effect renders as 'none'.
+	// Image Flip, Special Tag and Image Filter are Pro — Free has no render
+	// path for them (their stored attributes are left untouched). Lazy Loading
+	// is free (off by default). A Pro Hover Effect renders as 'none'.
 	const image = {
 		resolution: imageResolution || 'full',
 		aspect: imageAspectRatio || '1-1',
+		lazy: !!imageLazyLoad,
 		retina: !!imageRetina,
 		hoverEffect: resolveImageHoverEffect(imageHoverEffect),
 	};

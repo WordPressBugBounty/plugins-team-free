@@ -9,7 +9,7 @@ import useAIGenerator from './useAIGenerator';
 import BrandMarkIcon from './BrandMarkIcon';
 import StarterPillsRail from './StarterPillsRail';
 import { applyColumnOverride, findLayoutBlock } from './columnOverride';
-import { buildAttributeUpdate } from './applyGenerated';
+import { buildAttributeUpdate, LIST_BLOCK } from './applyGenerated';
 import {
 	getAIModelOptions,
 	getAIProviders,
@@ -233,20 +233,23 @@ export default function AIBuilderModal({
 		}
 		const effectiveName = targetName || resolvedName;
 
-		const update = applyColumnOverride(
-			buildAttributeUpdate({
-				blockName: effectiveName,
-				attributes: response.attributes || {},
-				changed: response.changed || [],
-				current,
-			}),
-			prompt,
-			{
-				fallback:
-					current?.columns || getBlockType(effectiveName)?.attributes?.columns?.default,
-				max: columnMax(effectiveName),
-			}
-		);
+		const generated = buildAttributeUpdate({
+			blockName: effectiveName,
+			attributes: response.attributes || {},
+			changed: response.changed || [],
+			current,
+		});
+
+		// The List has no columns, so a "3 per row" prompt must not write one.
+		const update =
+			LIST_BLOCK === effectiveName
+				? generated
+				: applyColumnOverride(generated, prompt, {
+						fallback:
+							current?.columns ||
+							getBlockType(effectiveName)?.attributes?.columns?.default,
+						max: columnMax(effectiveName),
+					});
 
 		if (targetClientId) {
 			updateBlockAttributes(targetClientId, update);

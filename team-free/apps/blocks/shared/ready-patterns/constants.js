@@ -14,14 +14,21 @@ export const PATTERN_UPGRADE_URL =
  * Sidebar block-axis slugs (excludes "all"), in display order. Mirrors
  * Pro's `PatternVocabulary::CATEGORY_LABELS` (not ported to Free).
  *
- * Only the three top-level layout blocks are library categories. Every other
- * `sptp/*` block (team-group, the ajax/filter addons, the member field
- * blocks, social-profile, hire-button) is a
- * CHILD of one of these three — never a freestanding library entry — so a
- * pattern's `category` always resolves to one of these three regardless of
- * which child blocks it nests.
+ * Only Pro's five library layouts are categories (the List and Spotlight have
+ * none in Pro either). Every other `sptp/*` block (team-group, the ajax/filter
+ * addons, the member field blocks, social-profile, hire-button) is a CHILD of
+ * one of them — never a freestanding library entry — so a pattern's `category`
+ * always resolves to one of these regardless of which child blocks it nests.
+ * The 3D Carousel, Alternating Grid and Thumbnails Slider categories hold Pro
+ * patterns: previewed, with an Upgrade link in place of Insert.
  */
-export const CATEGORY_SLUGS = ['carousel', 'carousel-3d', 'grid'];
+export const CATEGORY_SLUGS = [
+	'carousel',
+	'carousel-3d',
+	'grid',
+	'alternating-grid',
+	'thumbnails-slider',
+];
 
 /**
  * Category slug → translated sidebar label.
@@ -34,6 +41,8 @@ export function categoryLabels() {
 		carousel: __('Carousel', 'team-free'),
 		'carousel-3d': __('3D Carousel', 'team-free'),
 		grid: __('Grid', 'team-free'),
+		'alternating-grid': __('Alternating Grid', 'team-free'),
+		'thumbnails-slider': __('Thumbnails Slider', 'team-free'),
 	};
 }
 
@@ -42,6 +51,8 @@ export const BLOCK_NAME_TO_CATEGORY = {
 	'sptp/carousel': 'carousel',
 	'sptp/carousel-3d': 'carousel-3d',
 	'sptp/grid': 'grid',
+	'sptp/alternating-grid': 'alternating-grid',
+	'sptp/thumbnails-slider': 'thumbnails-slider',
 };
 
 export const FILTER_ALL = 'all';

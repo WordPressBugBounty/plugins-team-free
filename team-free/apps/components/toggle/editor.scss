@@ -1,9 +1,9 @@
+@use '../brand-tokens' as *;
+
 // .sp-smart-team-pro-tab-panel {
 .sp-smart-team-toggle {
 	// Brand any residual focus ring instead of WP's default blue.
-	--wp-admin-theme-color: #2b5f47;
-	--wp-admin-theme-color-darker-10: #234e3a;
-	--wp-admin-theme-color-darker-20: #1c3d2d;
+	@include brand-tokens;
 
 	.components-flex {
 		flex-direction: row-reverse;

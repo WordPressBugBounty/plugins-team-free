@@ -14,6 +14,7 @@
 // index.js) so it compiles into the shared style-index.css that both the
 // editor and the frontend load.
 @use 'details-modal';
+@use 'fa4-guard';
 
 [class*='sp-smart-team-'] :focus:not(:focus-visible) {
 	outline: none;
@@ -158,7 +159,9 @@ $sptp-social-brand: (
 		flex-direction: column;
 		align-items: center;
 		--sptp-content-gap: 16px;
-		padding: 20px 20px 24px;
+		// Inner Padding (cardInnerPadding) sets these per side; the photo cancels them below.
+		padding: var(--sptp-inner-top, 20px) var(--sptp-inner-right, 20px) var(--sptp-inner-bottom, 24px)
+			var(--sptp-inner-left, 20px);
 		// Ease the card-box hover background on the designs where the cardBg
 		// dynamic CSS targets this box instead of the item (card-3…card-6).
 		transition: background-color 0.3s ease;
@@ -175,6 +178,11 @@ $sptp-social-brand: (
 		margin-bottom: var(--sptp-content-gap) !important;
 	}
 
+	// Name and designation read as one pair; the Name Margin control still overrides.
+	& &__content>&__name:has(+ &__role) {
+		margin-bottom: 4px;
+	}
+
 	// The avatar box positions the photo + special tag. Clipping lives on the
 	// inner __image-wrap (mirrors the classic .sptp-overflow-h), NOT here, so the
 	// style-3 special tag can straddle the photo's top edge (Figma) while zoom /
@@ -182,8 +190,8 @@ $sptp-social-brand: (
 	&__avatar {
 		position: relative;
 		align-self: stretch;
-		margin-left: -20px;
-		margin-right: -20px;
+		margin-left: calc(-1 * var(--sptp-inner-left, 20px));
+		margin-right: calc(-1 * var(--sptp-inner-right, 20px));
 		border-radius: 4px;
 		background: #d9d9d9;
 
@@ -285,8 +293,14 @@ $sptp-social-brand: (
 
 	// Pull the avatar up to the top edge only when it's the first element.
 	&__content>&__avatar:first-child {
-		margin-top: -20px;
+		margin-top: calc(-1 * var(--sptp-inner-top, 20px));
 		border-radius: 0;
+	}
+
+	// The top inner padding the photo cancels spaces the text below it instead.
+	// Same weight (0,3,0) as the element-gap rule above, so design overrides still win.
+	&__content>&__avatar:first-child:where(:not(:last-child)) {
+		margin-bottom: var(--sptp-inner-top, var(--sptp-content-gap));
 	}
 
 	&__name {
@@ -782,6 +796,22 @@ $sptp-social-brand: (
  * (vertical, centered) — the base styles above; further designs land here as
  * their Figma specs are implemented.
  */
+
+/* card-1 — static inset is the 20px top only (the photo cancels it when it leads);
+   Inner Padding sets the rest. 4.0.0 blocks get their old 20/24/20 pinned by
+   CardPaddingCompat (the 4.1.0 updater), so they render unchanged. */
+.sp-smart-team-card--card-1 {
+
+	.sp-smart-team-card__content {
+		padding: var(--sptp-inner-top, 20px) var(--sptp-inner-right, 0) var(--sptp-inner-bottom, 0)
+			var(--sptp-inner-left, 0);
+	}
+
+	.sp-smart-team-card__avatar {
+		margin-right: calc(-1 * var(--sptp-inner-right, 0px));
+		margin-left: calc(-1 * var(--sptp-inner-left, 0px));
+	}
+}
 
 /* card-2 (Figma Card_02) — horizontal split card: text content on the left,
    square photo on the right, each half the card width. The photo renders as a

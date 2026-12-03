@@ -2,7 +2,7 @@
  * Team Group — editor component.
  *
  * A plain InnerBlocks shell (twin of testimonial-pro's TestimonialGroupEdit):
- * only this plugin's blocks are allowed inside and the appender is hidden —
+ * only the addon blocks are insertable and the appender is hidden —
  * children are managed by the grid's Display Settings toggles via
  * useTeamChildBlocks, not by hand.
  */
@@ -10,7 +10,9 @@
 import { useBlockProps, InnerBlocks } from '@wordpress/block-editor';
 import useUniqueId from '../../hooks/useUniqueId';
 
-const ALLOWED_BLOCKS = ['sptp/grid', 'sptp/ajax-pagination', 'sptp/ajax-member-search'];
+// Layouts are left out so the inserter routes new blocks after the group
+// instead of into it — a second layout here would share the group's query state.
+const ALLOWED_BLOCKS = ['sptp/ajax-pagination', 'sptp/ajax-member-search'];
 
 export default function Edit({ clientId, attributes, setAttributes }) {
 	const { uniqueId } = attributes;

@@ -132,14 +132,22 @@ if ( ! empty( $filter_members ) ) {
 		$tax_query_args = array_merge( array( 'relation' => $term_relation ), $tax_query_args );
 	}
 
+	// The Isotope (filter) layout pages in the browser, over the members its
+	// active filter button matches (script.js / preview.js): a server page would
+	// filter only the members on that page and lose the filter on every click.
+	// It renders every member once, so past a team size it keeps the server
+	// pages instead (filtering then covers only the current page, as before).
+	$sptp_isotope_browser_limit = absint( apply_filters( 'sptp_isotope_browser_pagination_limit', 100, $generator_id ) );
+	$sptp_isotope_per_page      = ( $pagination_universal && 'filter' === $layout_preset && count( $latest_posts ) <= $sptp_isotope_browser_limit ) ? absint( $pagination_show_per_page ) : 0;
+
 	// Only the paged layouts split the members into pages; the others show all of them.
-	$sptp_paginate = $pagination_universal && in_array( $layout_preset, array( 'grid', 'list', 'filter' ), true );
+	$sptp_paginate = $pagination_universal && in_array( $layout_preset, array( 'grid', 'list', 'filter' ), true ) && ! $sptp_isotope_per_page;
 
 	// Main query args.
 	$sptp_newest_arg = array(
 		'post_type'      => 'sptp_member',
 		'posts_per_page' => $sptp_paginate && absint( $pagination_show_per_page ) > 0 ? absint( $pagination_show_per_page ) : -1,
-		'paged'          => $sptp_paged,
+		'paged'          => $sptp_paginate ? $sptp_paged : 1,
 		'post__in'       => $latest_posts,
 		'orderby'        => 'post__in',
 	);

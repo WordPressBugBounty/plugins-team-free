@@ -235,12 +235,12 @@ class Helper {
 	 * @param array  $layout         Layout meta field data.
 	 * @param array  $settings               Configuration settings for chart rendering.
 	 * @param array  $sptp_settings               Configuration settings for global options.
-	 * @param int    $rendered_count         Members rendered so far in this chart, shared by the recursive calls.
+	 * @param int    $depth                  Level of this node in the chart (1 = root); Free renders three levels.
 	 * @return void
 	 */
-	public static function render_tree_node( $node, $filter_members, $generator_id, $layout, $settings, $sptp_settings, &$rendered_count = 0 ) {
+	public static function render_tree_node( $node, $filter_members, $generator_id, $layout, $settings, $sptp_settings, $depth = 1 ) {
 
-		if ( $rendered_count >= 9 ) {
+		if ( $depth > 3 ) {
 			return;
 		}
 
@@ -256,7 +256,7 @@ class Helper {
 		// A node saved without a member would render an empty box: lift its children to this level instead.
 		if ( ! $has_member ) {
 			foreach ( $children as $child ) {
-				self::render_tree_node( $child, $filter_members, $generator_id, $layout, $settings, $sptp_settings, $rendered_count );
+				self::render_tree_node( $child, $filter_members, $generator_id, $layout, $settings, $sptp_settings, $depth );
 			}
 			return;
 		}
@@ -268,16 +268,15 @@ class Helper {
 		echo '</div>';
 		echo '</div>';
 
-		// Count only a member actually rendered: the Free cap is 9 members per chart.
-		++$rendered_count;
-		if ( $rendered_count >= 9 ) {
+		// Free renders three levels: a node on the third level shows no children.
+		if ( $depth >= 3 ) {
 			echo '</li>';
 			return;
 		}
 
 		ob_start();
 		foreach ( $children as $child ) {
-			self::render_tree_node( $child, $filter_members, $generator_id, $layout, $settings, $sptp_settings, $rendered_count );
+			self::render_tree_node( $child, $filter_members, $generator_id, $layout, $settings, $sptp_settings, $depth + 1 );
 		}
 		$children_html = ob_get_clean();
 		if ( '' !== trim( $children_html ) ) {

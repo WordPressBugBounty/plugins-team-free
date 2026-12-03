@@ -60,11 +60,17 @@ Worked Examples (these show the expected shape and level of finish — adapt the
 	 * @return string Numbered rule list.
 	 */
 	private static function design_rules( string $slug ): string {
-		$design_rule = '2. Always choose "cardDesign" for a new block, matching the request: card-1 (photo on top, centred text) suits most teams and staff directories; card-2 (photo beside the text) suits a roomy leadership or board page; card-3 (text panel overlapping the photo) suits a modern, photo-led look.';
+		if ( 'team-list' === $slug ) {
+			$design_rule = '2. Change "cardDesign" only when the request asks for a different row style: list-1 (large square photo) suits a detailed staff directory; list-2 (round photo beside a padded panel) suits a polished leadership page; list-3 (small round avatar) suits a compact roster.';
+			$layout_rule = '3. This block shows one member per row and has no columns. When the request names a column count or "per row", ignore that part and configure the rest; use "verticalGap" for the space between rows.';
+		} else {
+			$design_rule = '2. Always choose "cardDesign" for a new block, matching the request: card-1 (photo on top, centred text) suits most teams and staff directories; card-2 (photo beside the text) suits a roomy leadership or board page; card-3 (text panel overlapping the photo) suits a modern, photo-led look.';
+			$layout_rule = '3. Set the responsive trio together. Whenever you set "columns", give Desktop, Tablet and Mobile (a sensible ladder is 4/2/1, 3/2/1 or 2/1/1).';
+		}
 
 		return '1. Answer the whole request, then finish the design. Every setting the prompt names is mandatory; beyond those, set the few more that make the result look deliberate (a card design, spacing, a card treatment, type colors) and leave everything else alone.
 ' . $design_rule . '
-3. Set the responsive trio together. Whenever you set "columns", give Desktop, Tablet and Mobile (a sensible ladder is 4/2/1, 3/2/1 or 2/1/1).
+' . $layout_rule . '
 4. Give text room. When the card gets a background, border or shadow, also set "cardPadding" (about 20-24px) or the text sits flush against the card edge.
 5. Show what the request asks for. "Social links" means "social"; "skills" means "skills"; a "minimal" card hides "bio". Contact details and custom fields are not available on this site — when asked for them, configure everything else and leave them out. Hide what a minimal request would not show.
 6. Respect what a value implies. Autoplay is only comfortable with "pauseOnHover": true.
@@ -82,6 +88,10 @@ Worked Examples (these show the expected shape and level of finish — adapt the
 	 * @return string Prompt/response pairs.
 	 */
 	private static function worked_examples( string $slug ): string {
+		if ( 'team-list' === $slug ) {
+			return self::list_examples();
+		}
+
 		$radius = array(
 			'value'     => array(
 				'top'    => 12,
@@ -202,7 +212,7 @@ Worked Examples (these show the expected shape and level of finish — adapt the
 
 		$examples .= "\n\nRequest (a refinement of an existing block): \"make the photos round with a zoom on hover\"\nResponse: " . wp_json_encode(
 			array(
-				'imageBorderRadius'  => array(
+				'imageBorderRadius' => array(
 					'value'     => array(
 						'top'    => 50,
 						'right'  => 50,
@@ -213,6 +223,42 @@ Worked Examples (these show the expected shape and level of finish — adapt the
 					'allChange' => true,
 				),
 				'imageHoverEffect'  => 'zoom-in',
+			)
+		);
+
+		return $examples;
+	}
+
+	/**
+	 * Worked examples for the List block: refinements only, never columns.
+	 *
+	 * @return string Prompt/response pairs.
+	 */
+	private static function list_examples(): string {
+		$dark_list = array(
+			'cardDesign'    => 'list-2',
+			'imagePosition' => 'right',
+			'verticalGap'   => array(
+				'value' => 32,
+				'unit'  => 'px',
+			),
+			'sectionBg'     => array(
+				'color' => array(
+					'style'      => 'bgColor',
+					'solidColor' => '#0b1220',
+				),
+			),
+			'nameColor'     => '#ffffff',
+			'roleColor'     => 'rgba(255,255,255,0.75)',
+			'bioColor'      => 'rgba(255,255,255,0.7)',
+		);
+
+		$examples = "Request (a refinement of an existing block): \"dark leadership list, photos on the right, 3 per row\"\nResponse: " . wp_json_encode( $dark_list );
+
+		$examples .= "\n\nRequest (a refinement of an existing block): \"hide the bios and centre the photo with the text\"\nResponse: " . wp_json_encode(
+			array(
+				'elements'        => array( 'bio' => false ),
+				'contentPosition' => 'center',
 			)
 		);
 

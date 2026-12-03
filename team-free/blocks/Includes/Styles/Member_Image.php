@@ -62,10 +62,16 @@ class Member_Image {
 		$rules  = array();
 
 		// Photo box — Width / Height (an empty Height means Auto). No margin: the
-		// block's spacing is Advanced Settings → General.
-		$avatar_styles = array(
-			'width'  => $this->size_dim_value( $this->attributes['imageSize'] ?? array(), 'width', $device ),
-			'height' => $this->size_dim_value( $this->attributes['imageSize'] ?? array(), 'height', $device ),
+		// block's spacing is Advanced Settings → General. Only under the Custom
+		// ratio: a preset owns the box, so a saved Custom size never leaks into it.
+		$is_custom     = 'custom' === ( $this->attributes['imageAspectRatio'] ?? '' );
+		$image_box     = Css_Helpers::custom_image_box( $this->attributes['imageSize'] ?? array(), $this->attributes['imageAspectRatio'] ?? '', $device );
+		$avatar_styles = array_merge(
+			array(
+				'width'  => $is_custom ? $this->size_dim_value( $this->attributes['imageSize'] ?? array(), 'width', $device ) : '',
+				'height' => '',
+			),
+			$image_box['styles']
 		);
 
 		if ( 'Desktop' === $device ) {
@@ -80,6 +86,11 @@ class Member_Image {
 		$rules[] = array(
 			'selector' => $avatar,
 			'styles'   => $avatar_styles,
+		);
+		// A ratio box sizes itself, so the photo leaves the flow like the preset ratios.
+		$rules[] = array(
+			'selector' => $base . ' .sp-smart-team-card__avatar--ratio-custom .sp-smart-team-card__image-wrap',
+			'styles'   => $image_box['wrap'],
 		);
 
 		if ( 'Desktop' === $device ) {

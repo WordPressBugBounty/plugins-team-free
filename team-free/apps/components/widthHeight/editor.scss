@@ -1,3 +1,5 @@
+@use '../brand-tokens' as *;
+
 .sp-smart-team-wh-control {
 	// Size container so the grid can stack when the panel gets too narrow for
 	// two full-label columns (see the @container rule below).
@@ -28,8 +30,23 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 2px;
+		gap: 6px;
 		margin-bottom: 6px;
+
+		.sp-smart-team-wh-field__label {
+			display: flex;
+			align-items: center;
+			gap: 4px;
+			flex: 0 1 auto;
+			min-width: 0;
+
+			// The shared device switcher ships a 10px left margin for the range
+			// control headers — the gap above already spaces it from the label.
+			.sp-smart-team-responsive {
+				margin-left: 0;
+				flex-shrink: 0;
+			}
+		}
 
 		.sp-smart-team-component-title {
 			margin: 0;
@@ -48,18 +65,12 @@
 		}
 	}
 
-	// Device switcher + reset + unit as one tight, right-aligned cluster.
+	// Reset + unit, right-aligned.
 	.sp-smart-team-wh-field__controls {
 		display: flex;
 		align-items: center;
 		flex-shrink: 0;
-		gap: 0;
-
-		// The shared device switcher ships a 10px left margin for the range
-		// control headers — dead space in this tight half-width cluster.
-		.sp-smart-team-responsive {
-			margin-left: 0;
-		}
+		gap: 2px;
 
 		.sp-smart-team-header-control-reset.components-button {
 			height: 20px;
@@ -74,7 +85,5 @@
 	}
 
 	// Brand the number input focus ring instead of WP's default blue.
-	--wp-admin-theme-color: #2b5f47;
-	--wp-admin-theme-color-darker-10: #234e3a;
-	--wp-admin-theme-color-darker-20: #1c3d2d;
+	@include brand-tokens;
 }

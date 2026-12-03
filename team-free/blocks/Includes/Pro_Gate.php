@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 class Pro_Gate {
 
 	/**
-	 * Blocks that ship with their real render logic in Free (12 of 25) — see
+	 * Blocks that ship with their real render logic in Free (13 of 29) — see
 	 * docs/pro-free-separation.md §6.
 	 *
 	 * @var array<int, string>
@@ -29,6 +29,8 @@ class Pro_Gate {
 	const FREE_BLOCKS = array(
 		'sptp/grid',
 		'sptp/carousel',
+		// List — all three list designs are free; only Zig Zag Orientation is Pro.
+		'sptp/team-list',
 		'sptp/team-group',
 		'sptp/member-bio',
 		'sptp/member-description',
@@ -55,16 +57,24 @@ class Pro_Gate {
 	 * @var array<string, string>
 	 */
 	const PRO_INSERTER_BLOCKS = array(
-		'sptp/carousel-3d' => 'carousel-3d',
+		'sptp/alternating-grid'  => 'alternating-grid',
+		'sptp/thumbnails-slider' => 'thumbnails-slider',
+		// Spotlight has no library category of its own (neither in Pro): its grid of profiles reads as Grid.
+		'sptp/spotlight'         => 'grid',
+		'sptp/carousel-3d'       => 'carousel-3d',
 	);
 
 	/**
 	 * Card designs Free renders as their own look. Anything else (card-4 …
-	 * card-11, or a Pro overlay preset overlay-1 … overlay-5) normalizes to 'card-1'.
+	 * card-11, a Pro overlay preset overlay-1 … overlay-5, or a Pro layout's own
+	 * `alternating` / `thumbs` / `spotlight` / `flip`) normalizes to 'card-1'.
+	 * list-1 … list-3 are the List block's designs (Team_List::DESIGNS); Grid and
+	 * Carousel never offer them (a transform turns a list design into card-1), but
+	 * render one that hand-edited markup or a pattern brings in, as Pro does.
 	 *
 	 * @var array<int, string>
 	 */
-	const FREE_CARD_DESIGNS = array( '', 'card-1', 'card-2', 'card-3' );
+	const FREE_CARD_DESIGNS = array( '', 'card-1', 'card-2', 'card-3', 'list-1', 'list-2', 'list-3' );
 
 	/**
 	 * The light text Pro's overlay look sets for the dark scrim — the 3D
@@ -86,8 +96,12 @@ class Pro_Gate {
 	 * exactly like the markup (card_design()), and — when the stored design is
 	 * a Pro overlay preset or the block is the Pro 3D Carousel — the overlay's
 	 * still-default light text colors dropped, so card-1's dark text holds
-	 * instead of white-on-white. Returns a copy; the stored attributes are
-	 * never touched (read-only, idempotent).
+	 * instead of white-on-white. A design that falls back to card-1 with no
+	 * Inner Padding of its own also gets card-1's 4.0.0 text inset
+	 * (CardPaddingCompat::legacy_inset()): the 4.1.0 updater pins it only on
+	 * free card-1 blocks, never on a Pro design, so without this the fallback
+	 * would render flush to the card edges. Returns a copy; the stored
+	 * attributes are never touched (read-only, idempotent).
 	 *
 	 * @param array $attributes Block attributes (with `blockName` on the CSS path).
 	 * @return array
@@ -101,6 +115,9 @@ class Pro_Gate {
 		$from_overlay = 0 === strpos( $stored, 'overlay-' ) || in_array( $block_name, array( 'carousel-3d', 'sptp/carousel-3d' ), true );
 
 		$attributes['cardDesign'] = self::card_design( $stored );
+		if ( ( $from_overlay || $attributes['cardDesign'] !== $stored ) && ! self::spacing_is_set( $attributes['cardInnerPadding'] ?? null ) ) {
+			$attributes['cardInnerPadding'] = CardPaddingCompat::legacy_inset();
+		}
 		if ( $from_overlay ) {
 			foreach ( self::PRO_OVERLAY_TEXT_COLORS as $key => $overlay_value ) {
 				if ( isset( $attributes[ $key ] ) && is_string( $attributes[ $key ] ) && strtolower( trim( $attributes[ $key ] ) ) === $overlay_value ) {
@@ -166,13 +183,13 @@ class Pro_Gate {
 
 	/**
 	 * Query Builder "Filter Members" values Free offers. 'groups'
-	 * (Taxonomies) and 'specific' are Pro — Free ships no picker or query
-	 * logic for them; MemberQuery always queries Latest. Localized only so
-	 * the editor can tag those options `(Pro)`.
+	 * (Taxonomies, Department + Designation only) is free; 'specific' is Pro —
+	 * Free ships no picker or query logic for it, so MemberQuery ignores it and
+	 * queries Latest. Localized so the editor can tag the Pro option `(Pro)`.
 	 *
 	 * @var array<int, string>
 	 */
-	const FREE_FILTER_BY = array( 'latest' );
+	const FREE_FILTER_BY = array( 'latest', 'groups' );
 
 	/**
 	 * Grid "Select Grid Style" values Free offers. 'polaroid' and
@@ -293,8 +310,10 @@ class Pro_Gate {
 
 	/**
 	 * Pro block => the free block whose renderer stands in for it, or null to
-	 * render nothing (the addon carries no content of its own). Only the 14
-	 * blocks NOT in FREE_BLOCKS appear here — the member-data blocks (resume,
+	 * render nothing (the addon carries no content of its own). Only the 16
+	 * blocks NOT in FREE_BLOCKS appear here. The Pro layout blocks render through
+	 * the nearest free layout: Alternating Grid and Spotlight as a Grid, Thumbnails
+	 * Slider and 3D Carousel as a Carousel (their own designs normalize to card-1) — the member-data blocks (resume,
 	 * hire button, video, photo gallery, additional/custom information)
 	 * included: Free's Add New Member screen has no (enabled) field for their data. Member Skills is the
 	 * exception — it has one, so it is a real free block.
@@ -302,6 +321,9 @@ class Pro_Gate {
 	 * @var array<string, string|null>
 	 */
 	const BLOCK_FALLBACK = array(
+		'sptp/alternating-grid'       => 'sptp/grid',
+		'sptp/spotlight'              => 'sptp/grid',
+		'sptp/thumbnails-slider'      => 'sptp/carousel',
 		'sptp/carousel-3d'            => 'sptp/carousel',
 		'sptp/member-resume'          => null,
 		'sptp/hire-button'            => null,
@@ -574,6 +596,26 @@ class Pro_Gate {
 	}
 
 	/**
+	 * Whether a responsive spacing value has any side set on any device (0 counts).
+	 *
+	 * @param mixed $spacing Spacing attribute.
+	 * @return bool
+	 */
+	private static function spacing_is_set( $spacing ) {
+		if ( ! is_array( $spacing ) || ! isset( $spacing['device'] ) || ! is_array( $spacing['device'] ) ) {
+			return false;
+		}
+		foreach ( $spacing['device'] as $sides ) {
+			foreach ( (array) $sides as $value ) {
+				if ( '' !== $value && null !== $value ) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * The editor-twin payload — read by apps/blocks/shared/proGate.js. The
 	 * constants above are the only source of truth; the JS never re-declares
 	 * them (docs/pro-free-separation.md §3, the twin-surface rule).
@@ -585,6 +627,7 @@ class Pro_Gate {
 			'freeBlocks'            => self::FREE_BLOCKS,
 			'freeCardDesigns'       => self::FREE_CARD_DESIGNS,
 			'proOverlayTextColors'  => self::PRO_OVERLAY_TEXT_COLORS,
+			'legacyCardOneInset'    => CardPaddingCompat::legacy_inset(),
 			'freeCardElements'      => self::FREE_CARD_ELEMENTS,
 			'freeCarouselStyles'    => self::FREE_CAROUSEL_STYLES,
 			'freeSlideEffects'      => self::FREE_SLIDE_EFFECTS,

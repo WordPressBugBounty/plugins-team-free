@@ -1,0 +1,210 @@
+// Font Awesome 6 (e.g. Essential Blocks) redefines `.fa` + these codepoints; keep our FA4 glyphs.
+[class*='sp-smart-team'] .fa {
+	font-family: FontAwesome;
+	font-weight: normal;
+	font-style: normal;
+}
+
+[class*='sp-smart-team'] .fa-asterisk::before {
+	content: '\f069';
+}
+
+[class*='sp-smart-team'] .fa-at::before {
+	content: '\f1fa';
+}
+
+[class*='sp-smart-team'] .fa-battery-2::before {
+	content: '\f242';
+}
+
+[class*='sp-smart-team'] .fa-battery-3::before {
+	content: '\f241';
+}
+
+[class*='sp-smart-team'] .fa-battery-4::before {
+	content: '\f240';
+}
+
+[class*='sp-smart-team'] .fa-bitcoin::before {
+	content: '\f15a';
+}
+
+[class*='sp-smart-team'] .fa-calendar::before {
+	content: '\f073';
+}
+
+[class*='sp-smart-team'] .fa-clipboard::before {
+	content: '\f0ea';
+}
+
+[class*='sp-smart-team'] .fa-code-fork::before {
+	content: '\f126';
+}
+
+[class*='sp-smart-team'] .fa-commenting::before {
+	content: '\f27a';
+}
+
+[class*='sp-smart-team'] .fa-credit-card-alt::before {
+	content: '\f283';
+}
+
+[class*='sp-smart-team'] .fa-cutlery::before {
+	content: '\f0f5';
+}
+
+[class*='sp-smart-team'] .fa-dashboard::before {
+	content: '\f0e4';
+}
+
+[class*='sp-smart-team'] .fa-desktop::before {
+	content: '\f108';
+}
+
+[class*='sp-smart-team'] .fa-dollar::before {
+	content: '\f155';
+}
+
+[class*='sp-smart-team'] .fa-exclamation::before {
+	content: '\f12a';
+}
+
+[class*='sp-smart-team'] .fa-facebook-f::before {
+	content: '\f09a';
+}
+
+[class*='sp-smart-team'] .fa-google-plus::before {
+	content: '\f0d5';
+}
+
+[class*='sp-smart-team'] .fa-hashtag::before {
+	content: '\f292';
+}
+
+[class*='sp-smart-team'] .fa-hotel::before {
+	content: '\f236';
+}
+
+[class*='sp-smart-team'] .fa-inr::before {
+	content: '\f156';
+}
+
+[class*='sp-smart-team'] .fa-linkedin::before {
+	content: '\f0e1';
+}
+
+[class*='sp-smart-team'] .fa-mail-reply::before {
+	content: '\f112';
+}
+
+[class*='sp-smart-team'] .fa-mobile::before {
+	content: '\f10b';
+}
+
+[class*='sp-smart-team'] .fa-mobile-phone::before {
+	content: '\f10b';
+}
+
+[class*='sp-smart-team'] .fa-pencil::before {
+	content: '\f040';
+}
+
+[class*='sp-smart-team'] .fa-percent::before {
+	content: '\f295';
+}
+
+[class*='sp-smart-team'] .fa-plus::before {
+	content: '\f067';
+}
+
+[class*='sp-smart-team'] .fa-question::before {
+	content: '\f128';
+}
+
+[class*='sp-smart-team'] .fa-reorder::before {
+	content: '\f0c9';
+}
+
+[class*='sp-smart-team'] .fa-repeat::before {
+	content: '\f01e';
+}
+
+[class*='sp-smart-team'] .fa-reply::before {
+	content: '\f112';
+}
+
+[class*='sp-smart-team'] .fa-rotate-left::before {
+	content: '\f0e2';
+}
+
+[class*='sp-smart-team'] .fa-rotate-right::before {
+	content: '\f01e';
+}
+
+[class*='sp-smart-team'] .fa-snapchat-ghost::before {
+	content: '\f2ac';
+}
+
+[class*='sp-smart-team'] .fa-sort-alpha-desc::before {
+	content: '\f15e';
+}
+
+[class*='sp-smart-team'] .fa-sort-amount-desc::before {
+	content: '\f161';
+}
+
+[class*='sp-smart-team'] .fa-sort-numeric-desc::before {
+	content: '\f163';
+}
+
+[class*='sp-smart-team'] .fa-spoon::before {
+	content: '\f1b1';
+}
+
+[class*='sp-smart-team'] .fa-tablet::before {
+	content: '\f10a';
+}
+
+[class*='sp-smart-team'] .fa-tachometer::before {
+	content: '\f0e4';
+}
+
+[class*='sp-smart-team'] .fa-thermometer::before {
+	content: '\f2c7';
+}
+
+[class*='sp-smart-team'] .fa-times-rectangle::before {
+	content: '\f2d3';
+}
+
+[class*='sp-smart-team'] .fa-transgender::before {
+	content: '\f224';
+}
+
+[class*='sp-smart-team'] .fa-try::before {
+	content: '\f195';
+}
+
+[class*='sp-smart-team'] .fa-turkish-lira::before {
+	content: '\f195';
+}
+
+[class*='sp-smart-team'] .fa-usd::before {
+	content: '\f155';
+}
+
+[class*='sp-smart-team'] .fa-vimeo::before {
+	content: '\f27d';
+}
+
+[class*='sp-smart-team'] .fa-wheelchair-alt::before {
+	content: '\f29b';
+}
+
+[class*='sp-smart-team'] .fa-window-close::before {
+	content: '\f2d3';
+}
+
+[class*='sp-smart-team'] .fa-youtube-square::before {
+	content: '\f166';
+}

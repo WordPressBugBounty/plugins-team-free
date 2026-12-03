@@ -127,6 +127,18 @@ class Carousel_Chrome {
 			);
 		}
 
+		// New-style Numbers (radius set) honor Width; 4.0.0 chips keep the stylesheet's 28px floor.
+		if ( 'number' === $style && isset( $attributes['paginationDotsRadius']['value'] ) && '' !== $attributes['paginationDotsRadius']['value'] ) {
+			$rules[] = array(
+				'selector' => $base . ' .sp-smart-team-swiper-pagination .swiper-pagination-bullet',
+				'styles'   => array(
+					'min-width'  => Css_Helpers::single_responsive_value( $attributes['paginationDotsWidth'] ?? array(), $device ),
+					'box-sizing' => 'border-box',
+					'padding'    => '0',
+				),
+			);
+		}
+
 		if ( 'Desktop' === $device ) {
 			$position = $attributes['paginationDotsPosition'] ?? 'center';
 			$flex_map = array(
@@ -138,14 +150,48 @@ class Carousel_Chrome {
 				'selector' => $base . ' .sp-smart-team-swiper-pagination.swiper-pagination',
 				'styles'   => array( 'justify-content' => $flex_map[ $position ] ?? 'center' ),
 			);
-			$rules[] = array(
-				'selector' => $base . ' .sp-smart-team-swiper-pagination .swiper-pagination-bullet',
-				'styles'   => array( 'background-color' => $attributes['paginationDotsColor'] ?? '' ),
-			);
-			$rules[] = array(
-				'selector' => $base . ' .sp-smart-team-swiper-pagination .swiper-pagination-bullet-active',
-				'styles'   => array( 'background-color' => $attributes['paginationDotsActiveColor'] ?? '' ),
-			);
+			$color     = $attributes['paginationDotsColor'] ?? '';
+			$active    = $attributes['paginationDotsActiveColor'] ?? '';
+			$pag       = $base . ' .sp-smart-team-swiper-pagination';
+			$bg        = $attributes['paginationDotsBg'] ?? '';
+			$active_bg = $attributes['paginationDotsActiveBg'] ?? '';
+			$radius    = $attributes['paginationDotsRadius'] ?? array();
+
+			// Color / Active Color follow Pro (and WP Carousel): Numbers color the text over an
+			// optional chip fill, the rest color the bullets. A Pro Fraction / Scrollbar renders
+			// as Dots with the stylesheet colors — its stored colors mean something else (text,
+			// track), so they never reach a bullet.
+			if ( 'number' === $style ) {
+				$rules[] = array(
+					'selector' => $pag . ' .swiper-pagination-bullet',
+					'styles'   => array_merge(
+						array(
+							'background-color' => '' !== $bg ? $bg : 'transparent',
+							'color'            => $color,
+						),
+						isset( $radius['value'] ) && '' !== $radius['value'] ? array( 'border-radius' => $radius['value'] . ( $radius['unit'] ?? '%' ) ) : array()
+					),
+				);
+				$rules[] = array(
+					'selector' => $pag . ' .swiper-pagination-bullet-active, ' . $pag . ' .swiper-pagination-bullet:hover',
+					'styles'   => array_filter(
+						array(
+							'color'            => $active,
+							'background-color' => $active_bg,
+						),
+						'strlen'
+					),
+				);
+			} elseif ( ! in_array( $stored, array( 'fraction', 'scrollbar' ), true ) ) {
+				$rules[] = array(
+					'selector' => $pag . ' .swiper-pagination-bullet',
+					'styles'   => array( 'background-color' => $color ),
+				);
+				$rules[] = array(
+					'selector' => $pag . ' .swiper-pagination-bullet-active, ' . $pag . ' .swiper-pagination-bullet:hover',
+					'styles'   => array( 'background-color' => $active ),
+				);
+			}
 		}
 
 		return $rules;

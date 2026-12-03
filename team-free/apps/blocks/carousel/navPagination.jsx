@@ -258,8 +258,31 @@ const PAGINATION_STYLES = [
 // style starts at its intended shape (port of testimonial-pro's
 // paginationDotChangeHandler size map). Dots fall back to 12×12.
 const PAGINATION_STYLE_SIZE = {
-	number: { width: 30, height: 30 },
+	number: { width: 22, height: 22 },
 };
+
+// Per-style starting colors, swapped on style change only while a control still
+// holds the old style's seed (customized values survive). Numbers get a chip
+// Background and a round radius by default; the registered attribute defaults stay
+// as 4.0.0 had them so saved blocks don't change.
+const BULLET_COLORS = {
+	paginationDotsColor: '#D9EAE0',
+	paginationDotsActiveColor: '#2B5F47',
+	paginationDotsBg: '',
+	paginationDotsActiveBg: '',
+	paginationDotsRadius: { value: '', unit: '%' },
+};
+const PAGINATION_STYLE_COLORS = {
+	number: {
+		paginationDotsColor: '#ffffff',
+		paginationDotsActiveColor: '#ffffff',
+		paginationDotsBg: '#8FB5A0',
+		paginationDotsActiveBg: '#2B5F47',
+		paginationDotsRadius: { value: 100, unit: '%' },
+	},
+};
+// Every seed carries every key so the swap below never reads a missing one.
+const colorsFor = (style) => ({ ...BULLET_COLORS, ...PAGINATION_STYLE_COLORS[style] });
 
 // Pagination Style picker — the Figma icon-button dropdown (label + a
 // sliders-icon toggle opening a popover list), a port of testimonial-pro's
@@ -311,10 +334,24 @@ function PaginationSettings({ attributes, setAttributes }) {
 	// starts as square chips on desktop, tablet and mobile alike without the
 	// user resizing (port of testimonial-pro's paginationDotChangeHandler).
 	const selectStyle = (value) => {
+		const fromColors = colorsFor(style);
+		const toColors = colorsFor(value);
+		const colorPatch = {};
+		Object.keys(toColors).forEach((key) => {
+			const current = attributes[key] ?? BULLET_COLORS[key];
+			const same =
+				key === 'paginationDotsRadius'
+					? String(current?.value ?? '') === String(fromColors[key].value)
+					: current === fromColors[key];
+			if (same) {
+				colorPatch[key] = toColors[key];
+			}
+		});
 		const size = PAGINATION_STYLE_SIZE[value] || { width: 12, height: 12 };
 		const allDevices = (v) => ({ Desktop: v, Tablet: v, Mobile: v });
 		setAttributes({
 			paginationStyle: value,
+			...colorPatch,
 			paginationDotsWidth: { ...paginationDotsWidth, device: allDevices(size.width) },
 			paginationDotsHeight: { ...paginationDotsHeight, device: allDevices(size.height) },
 		});
@@ -358,23 +395,53 @@ function PaginationSettings({ attributes, setAttributes }) {
 }
 
 function PaginationStyleTab({ attributes, setAttributes }) {
-	const { paginationStyle, paginationDotsColor, paginationDotsActiveColor } = attributes;
+	const {
+		paginationStyle,
+		paginationDotsColor,
+		paginationDotsActiveColor,
+		paginationDotsBg,
+		paginationDotsActiveBg,
+	} = attributes;
+	const [colorState, setColorState] = useState('normal');
 	const style = resolvePaginationStyle(paginationStyle);
+	const isNormal = colorState === 'normal';
 
 	return (
 		<>
+			<SPToggleGroupControl
+				attributes={colorState}
+				onClick={(value) => setColorState(value)}
+				items={[
+					{ label: __('Normal', 'team-free'), value: 'normal' },
+					{ label: __('Hover & Active', 'team-free'), value: 'active' },
+				]}
+			/>
 			<SpColorPicker
 				label={__('Color', 'team-free')}
-				value={paginationDotsColor || ''}
-				attributesKey="paginationDotsColor"
+				value={(isNormal ? paginationDotsColor : paginationDotsActiveColor) || ''}
+				attributesKey={isNormal ? 'paginationDotsColor' : 'paginationDotsActiveColor'}
 				setAttributes={setAttributes}
 			/>
-			<SpColorPicker
-				label={__('Active Color', 'team-free')}
-				value={paginationDotsActiveColor || ''}
-				attributesKey="paginationDotsActiveColor"
-				setAttributes={setAttributes}
-			/>
+			{style === 'number' && (
+				<SPRangeControl
+					label={__('Border Radius', 'team-free')}
+					attributes={attributes.paginationDotsRadius}
+					attributesKey="paginationDotsRadius"
+					setAttributes={setAttributes}
+					units={['%', 'px']}
+					min={0}
+					max={100}
+					step={1}
+				/>
+			)}
+			{style === 'number' && (
+				<SpColorPicker
+					label={__('Background Color', 'team-free')}
+					value={(isNormal ? paginationDotsBg : paginationDotsActiveBg) || ''}
+					attributesKey={isNormal ? 'paginationDotsBg' : 'paginationDotsActiveBg'}
+					setAttributes={setAttributes}
+				/>
+			)}
 			{style === 'number' && (
 				<Typography
 					attributes={{

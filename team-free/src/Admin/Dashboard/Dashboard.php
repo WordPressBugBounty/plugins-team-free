@@ -365,6 +365,9 @@ class Dashboard {
 
 		wp_enqueue_script( 'sptp-dashboard', $dist_url . 'index.js', $deps, $version, true );
 
+		// Our Plugins → More Details opens core's plugin-information screen in a thickbox, as on Plugins → Add New.
+		add_thickbox();
+
 		wp_localize_script(
 			'sptp-dashboard',
 			'sptpDashboard',

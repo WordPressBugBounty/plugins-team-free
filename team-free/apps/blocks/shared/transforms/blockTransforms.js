@@ -1,15 +1,16 @@
 /**
  * Block transforms — the "Transform to" menu on the Free layout blocks.
  *
- * Grid ↔ Carousel only: the 3D Carousel is a Pro-only stub in Free (it shows
- * the Pro notice), so it is never offered as a target.
+ * Grid ↔ Carousel ↔ List: the Pro layouts (3D Carousel, Alternating Grid,
+ * Thumbnails Slider, Spotlight) are stubs in Free (they show the Pro notice),
+ * so they are never offered as targets.
  */
 
 import { createBlock, getBlockType } from '@wordpress/blocks';
 import mapAttributesToBlock from './mapAttributes';
 import { isToggleEnabled } from '../blockToggle';
 
-export const LAYOUT_BLOCKS = ['sptp/carousel', 'sptp/grid'];
+export const LAYOUT_BLOCKS = ['sptp/carousel', 'sptp/grid', 'sptp/team-list'];
 
 /**
  * A Grid with an ajax addon on sits inside a `sptp/team-group` beside its

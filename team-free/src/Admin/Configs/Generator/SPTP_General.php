@@ -303,18 +303,18 @@ class SPTP_General {
 						'dependency' => array( 'layout_preset|member_live_filter', 'not-any|==', 'thumbnail-pager|true', true ),
 					),
 					array(
-						'type'       => 'subheading',
-						'content'    => __( 'Ajax Pagination', 'team-free' ),
-						'dependency' => array( 'layout_preset', 'not-any', 'thumbnail-pager,carousel,organization-chart', true ),
-					),
-					array(
 						'type'       => 'notice',
 						'content'    => sprintf(
 							/* translators: 1: start link and bold tag, 2: close link and bold tag. */
-							__( 'Want to unleash the power of Ajax Pagination and take your team page to the next level? %1$sUpgrade to Pro!%2$s', 'team-free' ),
+							__( 'Unleash Ajax Search, Live Filters, Load More, and more — take your team page to the next level. %1$sUpgrade to Pro!%2$s', 'team-free' ),
 							'<a href="https://getwpteam.com/pricing/?ref=1" target="_blank"><b>',
 							'</b></a>'
 						),
+						'dependency' => array( 'layout_preset', 'not-any', 'thumbnail-pager,organization-chart', true ),
+					),
+					array(
+						'type'       => 'subheading',
+						'content'    => __( 'Ajax Pagination', 'team-free' ),
 						'dependency' => array( 'layout_preset', 'not-any', 'thumbnail-pager,carousel,organization-chart', true ),
 					),
 					array(
@@ -450,11 +450,11 @@ class SPTP_General {
 						'type'       => 'notice',
 						'content'    => sprintf(
 							/* translators: 1: start link and bold tag, 2: close link and bold tag. */
-							__( 'Unleash Ajax Search, Live Filters, Load More, and more — take your team page to the next level. %1$sUpgrade to Pro!%2$s', 'team-free' ),
+							__( 'Want to unleash the power of Ajax Pagination and take your team page to the next level? %1$sUpgrade to Pro!%2$s', 'team-free' ),
 							'<a href="https://getwpteam.com/pricing/?ref=1" target="_blank"><b>',
 							'</b></a>'
 						),
-						'dependency' => array( 'layout_preset', 'not-any', 'thumbnail-pager,filter,carousel', true ),
+						'dependency' => array( 'layout_preset', 'not-any', 'thumbnail-pager,carousel,organization-chart', true ),
 					),
 				),
 			)

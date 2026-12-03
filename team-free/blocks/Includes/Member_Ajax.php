@@ -28,13 +28,13 @@ class Member_Ajax {
 	 *
 	 * @var array<int, string>
 	 */
-	const LAYOUT_BLOCKS = array( 'sptp/grid' );
+	const LAYOUT_BLOCKS = array( 'sptp/grid', 'sptp/team-list', 'sptp/alternating-grid', 'sptp/spotlight' );
 
 	/**
 	 * Shape of a layout block's generated uniqueId (useUniqueId: prefix + the
 	 * last clientId segment). Anything else can never match a saved block.
 	 */
-	const UNIQUE_ID_PATTERN = '/^sp-smart-team-grid-[A-Za-z0-9]{6,32}$/';
+	const UNIQUE_ID_PATTERN = '/^sp-smart-team-(?:grid|list|alt-grid|spotlight)-[A-Za-z0-9]{6,32}$/';
 
 	/**
 	 * Class instance.
@@ -131,7 +131,9 @@ class Member_Ajax {
 		$block_attributes = $found['attributes'];
 		$per_page         = min( 100, $found['per_page'] );
 
-		$grid = Blocks_Register::instance()->get_block( 'grid' );
+		// The List renders its later pages itself, so they keep its list design; the
+		// Pro Alternating Grid / Spotlight render as their Grid stand-in (Pro_Gate::BLOCK_FALLBACK).
+		$grid = Blocks_Register::instance()->get_block( 'sptp/team-list' === ( $found['blockName'] ?? '' ) ? 'team-list' : 'grid' );
 		if ( ! $grid ) {
 			wp_send_json_error( array( 'message' => 'Renderer unavailable.' ), 500 );
 			return;

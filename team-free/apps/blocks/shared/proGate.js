@@ -72,7 +72,10 @@ export const resolveCardDesign = (value) => {
  * Card attributes as the dynamic CSS must see them — twin of
  * Pro_Gate::style_attributes(): `cardDesign` normalized like the markup, and a
  * Pro overlay preset's still-default light text colors (the localized
- * `proOverlayTextColors`) dropped so card-1's dark text holds. Returns a copy.
+ * `proOverlayTextColors`) dropped so card-1's dark text holds. A design that
+ * falls back to card-1 with no Inner Padding of its own gets card-1's 4.0.0
+ * text inset (the localized `legacyCardOneInset`), which the 4.1.0 updater
+ * never writes onto a Pro design. Returns a copy.
  *
  * @param {Object} attributes Block attributes.
  * @return {Object}
@@ -80,6 +83,13 @@ export const resolveCardDesign = (value) => {
 export const resolveStyleAttributes = (attributes) => {
 	const stored = typeof attributes?.cardDesign === 'string' ? attributes.cardDesign : '';
 	const next = { ...attributes, cardDesign: resolveCardDesign(stored) };
+	const legacyInset = payload()?.legacyCardOneInset;
+	const innerSet = Object.values(attributes?.cardInnerPadding?.device || {}).some((sides) =>
+		Object.values(sides || {}).some((v) => v !== '' && v !== null && v !== undefined)
+	);
+	if (next.cardDesign !== (stored || 'card-1') && legacyInset && !innerSet) {
+		next.cardInnerPadding = legacyInset;
+	}
 	const overlayColors = payload()?.proOverlayTextColors;
 	if (stored.indexOf('overlay-') === 0 && overlayColors && typeof overlayColors === 'object') {
 		Object.keys(overlayColors).forEach((key) => {

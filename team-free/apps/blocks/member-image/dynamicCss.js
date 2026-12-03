@@ -13,6 +13,7 @@ import {
 	borderStyles,
 	spacingShorthandValue,
 } from '../../shared/helpFn';
+import { customImageBox } from '../shared/cardDynamicCss';
 
 // Extract a width/height dimension (value+unit) for one device, or '' when
 // unset. Twin of Member_Image.php size_dim_value().
@@ -31,10 +32,16 @@ const archiveResponsiveCss = (attributes, deviceType) => {
 	const rules = [];
 
 	// Photo box — Width / Height (an empty Height means Auto). No margin: the
-	// block's spacing is Advanced Settings → General.
+	// block's spacing is Advanced Settings → General. Only under the Custom ratio:
+	// a preset owns the box, so a saved Custom size never leaks into it.
+	const imageBox = customImageBox(attributes.imageSize, attributes.imageAspectRatio, deviceType);
 	const avatarStyles = {
-		width: sizeDimValue(attributes.imageSize, 'width', deviceType),
-		height: sizeDimValue(attributes.imageSize, 'height', deviceType),
+		width:
+			attributes.imageAspectRatio === 'custom'
+				? sizeDimValue(attributes.imageSize, 'width', deviceType)
+				: '',
+		height: '',
+		...imageBox.styles,
 	};
 
 	if (deviceType === 'Desktop') {
@@ -47,6 +54,11 @@ const archiveResponsiveCss = (attributes, deviceType) => {
 	}
 
 	rules.push({ selector: avatar, styles: avatarStyles });
+	// A ratio box sizes itself, so the photo leaves the flow like the preset ratios.
+	rules.push({
+		selector: `${base} .sp-smart-team-card__avatar--ratio-custom .sp-smart-team-card__image-wrap`,
+		styles: imageBox.wrap,
+	});
 
 	if (deviceType === 'Desktop') {
 		rules.push({

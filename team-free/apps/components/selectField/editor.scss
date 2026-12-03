@@ -1,3 +1,5 @@
+@use '../brand-tokens' as *;
+
 // select field modified css
 .sp-smart-team-pro-tab-panel {
 	.sp-smart-team-select-field {
@@ -30,10 +32,8 @@
 }
 
 .sp-smart-team-select-field {
-	// Brand the WP focus ring instead of the default blue.
-	--wp-admin-theme-color: #2b5f47;
-	--wp-admin-theme-color-darker-10: #234e3a;
-	--wp-admin-theme-color-darker-20: #1c3d2d;
+	// Brand any remaining core accent instead of WP blue.
+	@include brand-tokens;
 
 	// Gap between the stacked label and the select input.
 	> .sp-smart-team-header > .sp-smart-team-component-title {
@@ -44,6 +44,15 @@
 	// Match the light border used by the toggle group control.
 	.components-input-control__backdrop {
 		border-color: #d7dade !important;
+	}
+
+	// No focus ring after picking a value (design call). !important: WP 7.2's
+	// `:focus-within:not(:has(…))` ring selector outranks a plain override.
+	.components-select-control__input:focus,
+	.components-select-control__input:focus-visible,
+	.components-input-control__container:focus-within .components-input-control__backdrop {
+		outline: none !important;
+		box-shadow: none !important;
 	}
 
 	select.components-select-control__input {

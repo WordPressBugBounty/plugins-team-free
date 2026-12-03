@@ -44,6 +44,25 @@
 			// could force its 1fr column wider than the panel.
 			min-width: 0;
 
+			// Reset native <button> chrome so the tile looks as the old <div> did
+			// (wp-carousel-free's `.wpcp-layout-card`); focus/keyboard come free.
+			display: block;
+			appearance: none;
+			width: 100%;
+			margin: 0;
+			padding: 0;
+			border: 0;
+			background: none;
+			color: inherit;
+			font: inherit;
+			text-align: inherit;
+
+			&:focus-visible {
+				outline: 2px solid var(--sp-smart-team-primary-2-600, #2b5f47);
+				outline-offset: 2px;
+				border-radius: 2px;
+			}
+
 			.sp-smart-layout-img {
 				display: flex;
 
@@ -60,6 +79,8 @@
 			}
 
 			.sp-smart-team-layout-title {
+				display: block;
+				margin-bottom: 8px;
 				font-size: 13px;
 				color: #1e1e1e;
 				font-weight: 400;
